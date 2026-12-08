@@ -1,0 +1,30 @@
+Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
+
+The NOCTURNE // CYBER watch face is licensed under the PolyForm Noncommercial License 1.0.0.
+See LICENSE. This covers the code, build scripts, CI configuration, generated watch face resources
+and documentation artwork, subject to the third-party terms below. It grants no rights to
+characters, names or trademarks of others.
+
+Fan art
+
+The wolf, Nocturne, is fan art inspired by Death from DreamWorks Animation's film "Puss in Boots: The
+Last Wish" (2022). This project is not affiliated with or endorsed by DreamWorks Animation. No frames,
+models, textures or sound from the film are used: the sprites are pixel art drawn by code, by the
+author's own sprite generator. That generator is a separate project and is not public. Its output is
+committed under watchface/src/main/res/drawable/ (wolf_*, eyes_*, howl*).
+
+Third-party components
+
+- Tektur, Copyright 2023 The Tektur Project Authors (https://github.com/hyvyys/Tektur).
+  The tektur_* files are subsets and static instances of tools/fonts/Tektur-VF.ttf.
+  SIL Open Font License 1.1, see tools/fonts/Tektur-OFL.txt.
+- Gradle Wrapper (gradle/wrapper/, gradlew, gradlew.bat) is licensed under Apache License 2.0.
+- The Watch Face Format schema (google/watchface) and the Watch Face Push validator
+  (validator-push-cli) are downloaded at build or CI time. They are not part of this repository and are
+  not redistributed by it.
+
+Trademarks
+
+This project is not affiliated with, endorsed by or sponsored by Samsung or Google. Galaxy Watch, One UI,
+Samsung Health and Wear OS are named only to say what the software works with.

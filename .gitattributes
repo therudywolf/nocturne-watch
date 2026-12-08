@@ -1,0 +1,11 @@
+# Text is stored and checked out with LF, so the generators and CI agree on line endings.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ttf binary
+*.jar binary
+
+*.ps1 text eol=lf
+# cmd.exe misreads labels in batch files with LF endings: check out the Gradle wrapper script with CRLF.
+*.bat text eol=crlf

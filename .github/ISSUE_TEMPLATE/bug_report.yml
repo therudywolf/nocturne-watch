@@ -1,0 +1,45 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem / Сообщить о воспроизводимой ошибке
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow SECURITY.md. Use synthetic data only. Omit device screenshots, raw logs, addresses, local paths and credentials.
+
+        Об уязвимостях сообщайте по SECURITY.md. Используйте вымышленные данные. Исключите снимки устройства, сырые логи, адреса, локальные пути и данные доступа.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Area / Раздел
+      options:
+        - Watch face / Циферблат
+        - Build and tools / Сборка и инструменты
+        - CI
+        - Documentation / Документация
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit / Версия или коммит
+      placeholder: "3.0.0"
+    validations:
+      required: true
+  - type: input
+    id: watch
+    attributes:
+      label: Device and OS if applicable / Устройство и ОС, если применимо
+      placeholder: Galaxy Watch8 Classic, Wear OS 7, One UI 9 Watch
+  - type: textarea
+    id: what
+    attributes:
+      label: Steps, expected and actual results / Шаги, ожидаемый и фактический результат
+      description: Include the preset and settings if relevant. Укажите пресет и настройки, если они важны.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Short redacted error message / Короткий обезличенный текст ошибки
+      render: text

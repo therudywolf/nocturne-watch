@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a change or an addition
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: The problem first, then the idea.
+    validations:
+      required: true
+  - type: textarea
+    id: battery
+    attributes:
+      label: Battery impact
+      description: Would this need a per-frame data source or a running animation? Economy mode must not have either.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: I looked through the existing issues and docs/FEATURES.md.
+          required: true

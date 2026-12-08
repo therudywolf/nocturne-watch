@@ -1,0 +1,57 @@
+# сборка
+.gradle/
+.kotlin/
+build/
+*/build/
+.idea/
+*.iml
+
+# локальные настройки: sdk.dir, адрес сервера обновлений (секретный путь), ключ подписи
+local.properties
+
+# рабочие файлы инструментов: скриншоты с часов (в них личные события календаря),
+# отчёты автотестов, XSD
+tools/out/
+__pycache__/
+*.pyc
+
+# Secrets (baseline leak protection)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.kdbx
+*.jks
+*.keystore
+keystore.properties
+
+# готовые пакеты — только из сборки (в APK приложения зашит адрес сервера обновлений)
+*.apk
+*.aab
+
+# локальное состояние инструментов разработки
+.claude/worktrees/
+.claude/settings.local.json
+
+# редакторы, ОС и остатки сборки
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.hprof
+captures/
+.cxx/
+.externalNativeBuild/
+.venv/
+*.token
+
+# локальный список запретных строк для tools/prepublish.py
+.prepublish-denylist
+
+# каталог выгрузки для публикации
+/dist/

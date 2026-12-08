@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checking">Проверяю часы…</string>
+    <string name="unsupported">Часы не поддерживают Watch Face Push — нужен Wear OS 6</string>
+    <string name="not_installed">Не установлен</string>
+    <string name="installed">Установлен</string>
+    <string name="state_active">● на экране</string>
+    <string name="state_inactive">○ не выбран</string>
+    <string name="build">сборка %1$s</string>
+    <string name="bundled_same">в приложении — та же</string>
+    <string name="bundled_newer">в приложении новее: %1$s</string>
+    <string name="slot_busy">слот занят другим циферблатом: %1$s</string>
+
+    <string name="install">Установить</string>
+    <string name="update">Обновить</string>
+    <string name="from_pc">Обновить с ПК</string>
+    <string name="from_server">С сервера</string>
+    <string name="make_active">Сделать активным</string>
+    <string name="pick_manually">Выбрать вручную: долгое нажатие на циферблат → NOCTURNE // CYBER</string>
+    <string name="footer">С ПК: эта кнопка и .\\push.ps1 на ПК, в любом порядке</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="busy_installing">Ставлю циферблат…</string>
+    <string name="busy_updating">Обновляю циферблат…</string>
+    <string name="busy_activating">Делаю активным…</string>
+    <string name="busy_wifi">Включаю Wi-Fi…</string>
+    <string name="busy_server">Спрашиваю сервер…</string>
+    <string name="busy_download">Загружаю %1$s…</string>
+    <string name="busy_wait_pc">Жду ПК… %1$d:%2$02d</string>
+    <string name="wait_hint">запусти на ПК .\\push.ps1</string>
+    <string name="cancelled">Отменено</string>
+
+    <string name="done_installed">Готово: циферблат в списке</string>
+    <string name="done_updated">Готово: обновлён, настройки сохранены</string>
+    <string name="done_active">Готово: NOCTURNE // CYBER на экране</string>
+    <string name="up_to_date">Уже стоит эта сборка (%1$s)</string>
+
+    <string name="err_no_wifi">Wi-Fi не включился. Часы должны знать сеть ПК</string>
+    <string name="err_no_pc">ПК не пришёл за 2 минуты. Запусти на ПК .\\push.ps1 — ПК и часы в одной сети</string>
+    <string name="err_older">Там сборка старее (%1$s) — нечего ставить</string>
+    <string name="err_server">Сервер: %1$s</string>
+    <string name="err_https_only">только HTTPS</string>
+    <string name="err_corrupt">APK пришёл повреждённым — попробуй ещё раз</string>
+    <string name="err_foreign">Чужой APK: пакет или подпись не совпали — не ставлю</string>
+    <string name="err_permission">Нет разрешения — выбери циферблат вручную</string>
+    <string name="err_once">Watch Face Push делает активным только один раз</string>
+    <string name="err_slot_full">Слот занят — сначала удали циферблат с часов</string>
+    <string name="err_token">Токен не подходит к APK — пересобери: .\\push.ps1</string>
+    <string name="err_package">Имя пакета циферблата не по правилам Watch Face Push</string>
+    <string name="err_content">В APK лишнее: только ресурсы WFF, без кода</string>
+    <string name="err_apk">APK повреждён</string>
+    <string name="err_slot">Слот исчез — обнови экран и повтори</string>
+    <string name="err_unknown">Служба Watch Face Push недоступна (%1$s)</string>
+</resources>

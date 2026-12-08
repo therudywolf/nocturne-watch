@@ -1,0 +1,138 @@
+# Проверки: секреты в коммитах (задание secrets), воспроизводимость XML, ссылки, схема WFF
+# и бюджет батареи (нет непрерывной перерисовки и датчиков в экономном режиме, AOD в норме),
+# синтаксис скриптов и push.ps1 (задание check).
+#
+# Растр и шрифты здесь не пересобираются: генератор спрайтов волка не входит в этот
+# репозиторий. watchface.xml собирается по tools/assets.json — он в git.
+# APK можно собрать и без ключа: сборка откатывается на отладочное хранилище ключей.
+# Это делает отдельное задание apk, пока только по ручному запуску (workflow_dispatch).
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Секреты в коммитах. В pull request и при пуше в main проверяются коммиты этого события;
+  # при ручном запуске и при первом пуше ветки (предыдущего коммита нет) — вся история.
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      # значения события попадают в скрипт только через переменные окружения
+      EVENT: ${{ github.event_name }}
+      BASE_REF: ${{ github.base_ref }}
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # нужны и база pull request, и предыдущий коммит пуша
+          persist-credentials: false
+
+      - name: gitleaks (версия зафиксирована, SHA-256 архива сверяется)
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          range=""
+          if [ "${EVENT}" = "pull_request" ]; then
+            range="origin/${BASE_REF}..HEAD"
+          elif [ "${EVENT}" = "push" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            range="${BEFORE}..HEAD"
+          fi
+          if [ -n "${range}" ]; then
+            echo "gitleaks: коммиты ${range}"
+            /tmp/gitleaks git --config .gitleaks.toml --redact --no-banner --log-opts="${range}"
+          else
+            echo "gitleaks: вся история"
+            /tmp/gitleaks git --config .gitleaks.toml --redact --no-banner
+          fi
+
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # схема Watch Face Format — из google/watchface на зафиксированном коммите
+      WFF_COMMIT: 84fdc8821294f17ce099db54ec2f202c5783b4c1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Зависимости Python из requirements.txt
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet -r requirements.txt
+
+      - name: Скрипты компилируются
+        run: python3 -m compileall -q tools pusher
+
+      - name: Линтер (правила E9 и F из pyproject.toml)
+        run: /tmp/venv/bin/ruff check tools pusher
+
+      - name: В дереве нет адресов домашней сети, путей профиля, метаданных картинок
+        run: /tmp/venv/bin/python tools/prepublish.py --check
+
+      - name: push.ps1 разбирается PowerShell без ошибок
+        shell: pwsh
+        run: |
+          $errors = $null
+          $tokens = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path push.ps1).Path, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+
+      - name: watchface.xml в git совпадает с выходом генератора
+        run: python3 tools/gen_watchface.py --check
+
+      - name: Ссылки, слоты, вложенные настройки
+        run: python3 tools/check_refs.py
+
+      - name: Бюджет батареи и памяти
+        run: /tmp/venv/bin/python tools/measure.py --check
+
+      - name: Схема WFF v4
+        run: |
+          curl -sSfL "https://github.com/google/watchface/archive/${WFF_COMMIT}.tar.gz" | tar -xz -C /tmp
+          python3 tools/xsd_relax.py \
+            "/tmp/watchface-${WFF_COMMIT}/third_party/wff/specification/documents/4" tools/out/wff-xsd-4
+          java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main/res/raw/watchface.xml
+
+  # Сборка приложения Nocturne Push. На раннере это задание ещё ни разу не запускалось:
+  # JDK, SDK и загрузка валидатора Watch Face Push из Google Maven не проверены.
+  # Запускается только вручную (workflow_dispatch), пока не пройдёт хотя бы раз.
+  apk:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # JDK 17 и Android SDK уже стоят на образе ubuntu-24.04: отдельные действия не нужны,
+      # а значит, нет сторонних действий без закреплённого хеша коммита.
+      - name: JDK 17 и Android SDK 36
+        run: |
+          echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME_17_X64}/bin" >> "$GITHUB_PATH"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Сборка :pusher:assembleRelease
+        run: ./gradlew --no-daemon :pusher:assembleRelease

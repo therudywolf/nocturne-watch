@@ -1,0 +1,16 @@
+{
+  "_": "Идентификаторы настроек, вариантов, пресетов и слотов выпущенных версий: по ним часы помнят выбор хозяина. Новое дописывается в конец списка после выпуска; старое не переименовывается, не удаляется и не меняет порядок (tools/check_refs.py).",
+  "configurations": {
+    "theme": ["cyber", "blood", "synth", "vapor", "ice", "matrix", "amber", "candle", "mono"],
+    "eyes": ["blood", "ember", "neon", "violet", "toxic", "ghost"],
+    "bg": ["grid", "scan", "clean"],
+    "secs": ["comet", "scanner", "ticks", "pulse", "off", "smooth", "chase"],
+    "digits": ["neon", "roller", "plain"],
+    "live": ["TRUE", "FALSE"],
+    "glitch": ["TRUE", "FALSE"],
+    "moods": ["TRUE", "FALSE"],
+    "night": ["TRUE", "FALSE"]
+  },
+  "flavors": ["nocturne", "hati", "synth", "matrix", "candle", "minimal"],
+  "slots": ["1", "2", "5"]
+}

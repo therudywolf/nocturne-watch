@@ -1,0 +1,77 @@
+title = "nocturne-watch gitleaks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "wireguard-key"
+description = "WireGuard PrivateKey / PresharedKey"
+regex = '''(?i)(?:PrivateKey|PresharedKey)\s*=\s*[A-Za-z0-9+/]{43}='''
+keywords = ["privatekey", "presharedkey"]
+
+# Адрес обновлений циферблата — секретный путь на сервере обновлений. Живёт только в
+# local.properties (не в git); в коде и документации вместо пути — заглушка в
+# угловых скобках, она под правило не попадает.
+[[rules]]
+id = "nocturne-push-url"
+description = "NOCTURNE // PUSH update URL with the secret path"
+regex = '''(?i)nocturne\.pushUrl\s*=\s*https?://[^\s<>/]+/[A-Za-z0-9_\-]{8,}'''
+keywords = ["nocturne.pushurl"]
+
+# Адреса частных сетей (RFC 1918), общий диапазон провайдеров и VPN (RFC 6598) и адреса канала
+# (RFC 3927): в репозитории им не место, в документации —
+# только диапазоны для примеров (RFC 5737: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+[[rules]]
+id = "private-lan-ip"
+description = "Private or link-local IPv4 address (RFC 1918, RFC 6598, RFC 3927)"
+regex = '''(?:^|[^\w.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3})(?:[^\d]|$)'''
+keywords = ["10.", "192.168.", "172.", "100.", "169.254."]
+
+  [[rules.allowlists]]
+  description = "Documentation ranges"
+  regexTarget = "match"
+  regexes = [
+    '''(?:^|[^\d.])(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}''',
+  ]
+
+# URL, в пути которого есть случайная строка из 20 и более символов, — похоже на секретный
+# путь, который служит паролем. Порог энтропии и исключение для слов через дефис отсеивают обычные адреса документации.
+[[rules]]
+id = "https-url-random-path"
+description = "HTTPS URL with a random-looking path segment"
+regex = '''https://[^\s<>"'/]+(?:/[^\s<>"'/]+)*?/([A-Za-z0-9_\-]{20,})(?:[/?#\s"'`)\]]|$)'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["https://"]
+
+  [[rules.allowlists]]
+  description = "Placeholders in angle brackets and example.org"
+  regexTarget = "match"
+  regexes = [
+    '''<[^>\s]+>''',
+    '''https://(?:[A-Za-z0-9.\-]+\.)?example\.org''',
+  ]
+
+  [[rules.allowlists]]
+  description = "Hyphenated lowercase words (documentation slugs)"
+  regexTarget = "secret"
+  regexes = [
+    '''^[a-z]+(?:[-_][a-z]+)+$''',
+  ]
+
+# Абсолютный путь внутри профиля пользователя Windows выдаёт имя учётной записи и раскладку машины.
+# Вторая форма — тот же путь в записи Git Bash и WSL (диск как каталог).
+[[rules]]
+id = "local-user-path"
+description = "Absolute path inside a Windows user profile"
+regex = '''(?i)(?:\b[a-z]:[\\/]{1,2}|(?:^|[^\w.~])/(?:mnt/)?[a-z]/)Users[\\/]{1,2}[a-z0-9._ -]+[\\/]'''
+keywords = ["users"]
+
+[allowlist]
+description = "Example files and this config"
+paths = [
+  '''\.env\.example$''',
+  '''\.env\..*\.example$''',
+  '''secrets\.h\.example$''',
+  '''\.gitleaks\.toml$''',
+]

@@ -1,0 +1,7 @@
+# Только настройки линтера; на запуск инструментов файл не влияет.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F"]

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Nocturne Push</string>
+    <string name="title" translatable="false">NOCTURNE // PUSH</string>
+
+    <string name="checking">Checking the watch…</string>
+    <string name="unsupported">This watch has no Watch Face Push — Wear OS 6 required</string>
+    <string name="not_installed">Not installed</string>
+    <string name="installed">Installed</string>
+    <string name="state_active">● on screen</string>
+    <string name="state_inactive">○ not selected</string>
+    <string name="build">build %1$s</string>
+    <string name="bundled_same">bundled: same</string>
+    <string name="bundled_newer">bundled is newer: %1$s</string>
+    <string name="slot_busy">slot holds another face: %1$s</string>
+
+    <string name="install">Install</string>
+    <string name="update">Update</string>
+    <string name="from_pc">Update from PC</string>
+    <string name="from_server">From server</string>
+    <string name="make_active">Make active</string>
+    <string name="pick_manually">Pick it manually: long-press the watch face → NOCTURNE // CYBER</string>
+    <string name="footer">From the PC: this button and .\\push.ps1 on the PC, any order</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="busy_installing">Installing…</string>
+    <string name="busy_updating">Updating…</string>
+    <string name="busy_activating">Making it active…</string>
+    <string name="busy_wifi">Turning Wi-Fi on…</string>
+    <string name="busy_server">Asking the server…</string>
+    <string name="busy_download">Downloading %1$s…</string>
+    <string name="busy_wait_pc">Waiting for the PC… %1$d:%2$02d</string>
+    <string name="wait_hint">run .\\push.ps1 on the PC</string>
+    <string name="cancelled">Cancelled</string>
+
+    <string name="done_installed">Done: the face is in the list</string>
+    <string name="done_updated">Done: updated, settings kept</string>
+    <string name="done_active">Done: NOCTURNE // CYBER is on</string>
+    <string name="up_to_date">This build is already installed (%1$s)</string>
+
+    <string name="err_no_wifi">Wi-Fi did not come up. The watch must know the PC’s network</string>
+    <string name="err_no_pc">No PC within 2 minutes. Run .\\push.ps1 on the PC — same network as the watch</string>
+    <string name="err_older">That build is older (%1$s) — nothing to install</string>
+    <string name="err_server">Server: %1$s</string>
+    <string name="err_https_only">HTTPS only</string>
+    <string name="err_corrupt">The APK arrived corrupted — try again</string>
+    <string name="err_foreign">Foreign APK: package or signature mismatch — refusing</string>
+    <string name="err_permission">No permission — pick the face manually</string>
+    <string name="err_once">Watch Face Push can make a face active only once</string>
+    <string name="err_slot_full">The slot is taken — remove the face from the watch first</string>
+    <string name="err_token">Token does not match the APK — rebuild: .\\push.ps1</string>
+    <string name="err_package">Watch face package name breaks the Watch Face Push rule</string>
+    <string name="err_content">Unexpected APK content: WFF resources only, no code</string>
+    <string name="err_apk">The APK is malformed</string>
+    <string name="err_slot">The slot is gone — reopen and retry</string>
+    <string name="err_unknown">Watch Face Push service unavailable (%1$s)</string>
+</resources>

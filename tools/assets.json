@@ -1,0 +1,720 @@
+{
+  "size": 438,
+  "wolf_scale": 4,
+  "roller": {
+    "cell_w": 80,
+    "cell_h": 128,
+    "colon_w": 39
+  },
+  "time": {
+    "size": 132,
+    "box_h": 128
+  },
+  "wolf": {
+    "w": 184,
+    "h": 184,
+    "glow_pad": 24
+  },
+  "snow": {
+    "x": 40,
+    "y": 4,
+    "w": 104,
+    "h": 52
+  },
+  "eyes": {
+    "x": 36,
+    "y": 80,
+    "w": 116,
+    "h": 36,
+    "glow_pad": 20
+  },
+  "eyes_tap_pad": 26,
+  "grin": {
+    "x": 52,
+    "y": 120,
+    "w": 84,
+    "h": 32
+  },
+  "howl_mouth": {
+    "x": 52,
+    "y": 120,
+    "w": 88,
+    "h": 48,
+    "frames": 3,
+    "seq": [
+      0,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      0
+    ]
+  },
+  "weather": {
+    "day": [
+      "unknown",
+      "clear_day",
+      "cloudy",
+      "fog",
+      "heavy_rain",
+      "heavy_snow",
+      "rain",
+      "snow",
+      "clear_day",
+      "thunder",
+      "sleet",
+      "light_snow",
+      "light_rain",
+      "mist",
+      "partly_day",
+      "windy"
+    ],
+    "night": [
+      "unknown",
+      "clear_night",
+      "cloudy",
+      "fog",
+      "heavy_rain",
+      "heavy_snow",
+      "rain",
+      "snow",
+      "clear_night",
+      "thunder",
+      "sleet",
+      "light_snow",
+      "light_rain",
+      "mist",
+      "partly_night",
+      "windy"
+    ],
+    "size": 39
+  },
+  "moon": {
+    "size": 39
+  },
+  "icon_s": 3,
+  "drop": {
+    "w": 21,
+    "h": 27
+  },
+  "glow_radial": {
+    "w": 360,
+    "h": 230
+  },
+  "glitch": {
+    "full_w": 340,
+    "full_h": 130,
+    "frames": 6,
+    "x": 8,
+    "y": 6,
+    "w": 332,
+    "h": 121
+  },
+  "stars": {
+    "a": [
+      [
+        55,
+        309,
+        110,
+        0
+      ],
+      [
+        224,
+        21,
+        220,
+        1
+      ],
+      [
+        186,
+        293,
+        220,
+        1
+      ],
+      [
+        326,
+        155,
+        160,
+        0
+      ],
+      [
+        227,
+        381,
+        255,
+        1
+      ],
+      [
+        145,
+        119,
+        255,
+        1
+      ],
+      [
+        260,
+        274,
+        110,
+        0
+      ],
+      [
+        48,
+        331,
+        255,
+        1
+      ],
+      [
+        408,
+        143,
+        220,
+        1
+      ],
+      [
+        77,
+        207,
+        220,
+        1
+      ],
+      [
+        380,
+        161,
+        160,
+        0
+      ],
+      [
+        138,
+        289,
+        160,
+        0
+      ],
+      [
+        45,
+        306,
+        160,
+        0
+      ],
+      [
+        123,
+        258,
+        110,
+        0
+      ],
+      [
+        330,
+        301,
+        255,
+        1
+      ],
+      [
+        258,
+        406,
+        255,
+        1
+      ],
+      [
+        205,
+        239,
+        110,
+        0
+      ],
+      [
+        177,
+        36,
+        110,
+        0
+      ],
+      [
+        274,
+        86,
+        110,
+        0
+      ],
+      [
+        223,
+        377,
+        255,
+        1
+      ],
+      [
+        239,
+        185,
+        160,
+        0
+      ],
+      [
+        145,
+        182,
+        160,
+        0
+      ],
+      [
+        138,
+        83,
+        255,
+        1
+      ],
+      [
+        233,
+        116,
+        255,
+        1
+      ],
+      [
+        334,
+        105,
+        220,
+        1
+      ],
+      [
+        137,
+        116,
+        220,
+        1
+      ],
+      [
+        222,
+        23,
+        220,
+        1
+      ],
+      [
+        332,
+        205,
+        160,
+        0
+      ],
+      [
+        78,
+        262,
+        255,
+        1
+      ],
+      [
+        270,
+        260,
+        255,
+        1
+      ],
+      [
+        202,
+        231,
+        160,
+        0
+      ],
+      [
+        162,
+        140,
+        255,
+        1
+      ],
+      [
+        199,
+        79,
+        110,
+        0
+      ],
+      [
+        395,
+        308,
+        160,
+        0
+      ],
+      [
+        197,
+        82,
+        220,
+        1
+      ],
+      [
+        68,
+        227,
+        160,
+        0
+      ],
+      [
+        127,
+        78,
+        255,
+        1
+      ],
+      [
+        97,
+        165,
+        110,
+        0
+      ],
+      [
+        57,
+        125,
+        110,
+        0
+      ],
+      [
+        262,
+        401,
+        110,
+        0
+      ],
+      [
+        134,
+        300,
+        160,
+        0
+      ],
+      [
+        141,
+        115,
+        220,
+        1
+      ]
+    ],
+    "b": [
+      [
+        228,
+        367,
+        110,
+        0
+      ],
+      [
+        199,
+        174,
+        255,
+        1
+      ],
+      [
+        316,
+        379,
+        255,
+        1
+      ],
+      [
+        159,
+        369,
+        160,
+        0
+      ],
+      [
+        189,
+        364,
+        220,
+        1
+      ],
+      [
+        177,
+        215,
+        110,
+        0
+      ],
+      [
+        236,
+        282,
+        160,
+        0
+      ],
+      [
+        204,
+        143,
+        160,
+        0
+      ],
+      [
+        214,
+        399,
+        110,
+        0
+      ],
+      [
+        132,
+        350,
+        220,
+        1
+      ],
+      [
+        307,
+        328,
+        220,
+        1
+      ],
+      [
+        278,
+        371,
+        220,
+        1
+      ],
+      [
+        309,
+        88,
+        110,
+        0
+      ],
+      [
+        30,
+        213,
+        220,
+        1
+      ],
+      [
+        167,
+        135,
+        220,
+        1
+      ],
+      [
+        120,
+        204,
+        110,
+        0
+      ],
+      [
+        285,
+        195,
+        220,
+        1
+      ],
+      [
+        318,
+        397,
+        110,
+        0
+      ],
+      [
+        289,
+        99,
+        110,
+        0
+      ],
+      [
+        160,
+        164,
+        110,
+        0
+      ],
+      [
+        136,
+        84,
+        220,
+        1
+      ],
+      [
+        159,
+        123,
+        160,
+        0
+      ],
+      [
+        298,
+        326,
+        220,
+        1
+      ],
+      [
+        226,
+        294,
+        160,
+        0
+      ],
+      [
+        189,
+        311,
+        110,
+        0
+      ],
+      [
+        287,
+        324,
+        220,
+        1
+      ],
+      [
+        284,
+        56,
+        110,
+        0
+      ],
+      [
+        92,
+        307,
+        255,
+        1
+      ],
+      [
+        107,
+        270,
+        255,
+        1
+      ],
+      [
+        35,
+        266,
+        220,
+        1
+      ],
+      [
+        365,
+        351,
+        160,
+        0
+      ],
+      [
+        269,
+        96,
+        220,
+        1
+      ],
+      [
+        82,
+        130,
+        220,
+        1
+      ],
+      [
+        212,
+        42,
+        255,
+        1
+      ],
+      [
+        320,
+        345,
+        110,
+        0
+      ],
+      [
+        316,
+        384,
+        110,
+        0
+      ],
+      [
+        174,
+        348,
+        110,
+        0
+      ],
+      [
+        318,
+        316,
+        255,
+        1
+      ],
+      [
+        413,
+        270,
+        220,
+        1
+      ],
+      [
+        287,
+        281,
+        110,
+        0
+      ],
+      [
+        40,
+        207,
+        110,
+        0
+      ],
+      [
+        369,
+        164,
+        220,
+        1
+      ]
+    ]
+  },
+  "glow_wide": {
+    "w": 400,
+    "h": 160
+  },
+  "howl": {
+    "full_w": 220,
+    "full_h": 124,
+    "frames": 8,
+    "x": 26,
+    "y": 12,
+    "w": 168,
+    "h": 110
+  },
+  "files": [
+    "drawable/aod_scan.png",
+    "drawable/bg_scan.png",
+    "drawable/eyes_closed.png",
+    "drawable/eyes_closed_glow.png",
+    "drawable/eyes_happy.png",
+    "drawable/eyes_happy_glow.png",
+    "drawable/eyes_open_glow.png",
+    "drawable/eyes_tap_blink.png",
+    "drawable/eyes_tap_closed.png",
+    "drawable/eyes_tap_open.png",
+    "drawable/eyes_wide.png",
+    "drawable/eyes_wide_glow.png",
+    "drawable/fx_fog.png",
+    "drawable/fx_rain.png",
+    "drawable/fx_snow.png",
+    "drawable/fx_wind.png",
+    "drawable/glitch_0.png",
+    "drawable/glitch_1.png",
+    "drawable/glitch_2.png",
+    "drawable/glitch_3.png",
+    "drawable/glitch_4.png",
+    "drawable/glitch_5.png",
+    "drawable/glow_radial.png",
+    "drawable/glow_wide.png",
+    "drawable/howl_0.png",
+    "drawable/howl_1.png",
+    "drawable/howl_2.png",
+    "drawable/howl_3.png",
+    "drawable/howl_4.png",
+    "drawable/howl_5.png",
+    "drawable/howl_6.png",
+    "drawable/howl_7.png",
+    "drawable/howlm_0.png",
+    "drawable/howlm_1.png",
+    "drawable/howlm_2.png",
+    "drawable/ic_battery.png",
+    "drawable/ic_bolt.png",
+    "drawable/ic_drop.png",
+    "drawable/ic_drop_bg.png",
+    "drawable/ic_paw.png",
+    "drawable/moon_0.png",
+    "drawable/moon_1.png",
+    "drawable/moon_2.png",
+    "drawable/moon_3.png",
+    "drawable/moon_4.png",
+    "drawable/moon_5.png",
+    "drawable/moon_6.png",
+    "drawable/moon_7.png",
+    "drawable/roll_colon.png",
+    "drawable/roll_colon_hi.png",
+    "drawable/roll_core.png",
+    "drawable/roll_hi.png",
+    "drawable/star_cross.png",
+    "drawable/star_dot.png",
+    "drawable/time_scan.png",
+    "drawable/wolf_grin.png",
+    "drawable/wolf_hood.png",
+    "drawable/wolf_rim.png",
+    "drawable/wolf_rim_glow.png",
+    "drawable/wolf_snow.png",
+    "drawable/wx_clear_day.png",
+    "drawable/wx_clear_night.png",
+    "drawable/wx_cloudy.png",
+    "drawable/wx_fog.png",
+    "drawable/wx_heavy_rain.png",
+    "drawable/wx_heavy_snow.png",
+    "drawable/wx_light_rain.png",
+    "drawable/wx_light_snow.png",
+    "drawable/wx_mist.png",
+    "drawable/wx_partly_day.png",
+    "drawable/wx_partly_night.png",
+    "drawable/wx_rain.png",
+    "drawable/wx_sleet.png",
+    "drawable/wx_snow.png",
+    "drawable/wx_thunder.png",
+    "drawable/wx_unknown.png",
+    "drawable/wx_windy.png",
+    "font/tektur_bold.ttf",
+    "font/tektur_narrow_black.ttf",
+    "font/tektur_semibold.ttf"
+  ]
+}

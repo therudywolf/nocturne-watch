@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application
+        android:label="@string/watch_face_name"
+        android:hasCode="false">
+
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <!-- WFF v4: Wear OS 6 / One UI 8 Watch и новее -->
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="4" />
+
+        <property
+            android:name="com.google.wear.watchface.format.publisher"
+            android:value="therudywolf-nocturne-gen-1.0" />
+    </application>
+</manifest>

@@ -10,7 +10,7 @@
 |---|---|
 | Генератор циферблата (`tools/gen_watchface.py`): 13 настроек, 18 тем, 10 пресетов | собирается, проверен без часов |
 | Превью и картинки документации (`tools/preview.py`, `tools/docs_images.py`) | работают без часов |
-| CI (`.github/workflows/check.yml`) | задания `secrets` и `check` идут на каждый pull request и на push в `main`; задание `apk` запускается вручную и ещё ни разу не запускалось |
+| CI (`.github/workflows/check.yml`) | задания `secrets` и `check` идут на каждый pull request и на push в `main`; задание `apk` запускается только вручную; на GitHub впервые прошло 09.12.2026, APK не сохраняется |
 
 ## Проверено на часах
 

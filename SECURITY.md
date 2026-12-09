@@ -4,7 +4,7 @@
 
 ## English
 
-Only the latest release and the latest commit on `main` get fixes.
+Only the latest commit on `main` gets fixes. There are no releases yet.
 
 ### Report a vulnerability
 
@@ -18,7 +18,7 @@ Keep local configuration, signing material and build outputs outside version con
 
 ## Русский
 
-Исправления выходят только для последнего выпуска и последнего коммита в `main`.
+Исправления выходят только для последнего коммита в `main`. Выпусков пока нет.
 
 ### Как сообщить об уязвимости
 

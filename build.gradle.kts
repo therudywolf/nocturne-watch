@@ -4,7 +4,7 @@ import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
 
 plugins {
-    id("com.android.application") version "9.0.1" apply false
+    id("com.android.application") version "9.5.3" apply false
 }
 
 // Подпись release-пакетов: приложение Nocturne Push и оба варианта циферблата.

@@ -11,7 +11,7 @@ Updated 2026-12-09, version 2.0.0.
 | Watch face generator (`tools/gen_watchface.py`): 13 settings, 18 themes, 10 presets | builds, checked offline |
 | Nocturne Push app (`pusher/`) | builds; 1.x was in daily use, the 2.0 changes are compiled and not yet run on a watch |
 | Preview renderer and documentation pictures (`tools/preview.py`, `tools/docs_images.py`) | work without a watch |
-| CI (`.github/workflows/check.yml`) | jobs `secrets` and `check` run on every pull request and on a push to `main`; job `apk` is manual and has not run yet |
+| CI (`.github/workflows/check.yml`) | jobs `secrets` and `check` run on every pull request and on a push to `main`; job `apk` runs only when started by hand; it first passed on GitHub on 2026-12-09, and its APK is not kept |
 
 ## Checked on a watch
 

@@ -113,9 +113,9 @@ jobs:
             "/tmp/watchface-${WFF_COMMIT}/third_party/wff/specification/documents/4" tools/out/wff-xsd-4
           java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main/res/raw/watchface.xml
 
-  # Сборка приложения Nocturne Push. На раннере это задание ещё ни разу не запускалось:
-  # JDK, SDK и загрузка валидатора Watch Face Push из Google Maven не проверены.
-  # Запускается только вручную (workflow_dispatch), пока не пройдёт хотя бы раз.
+  # Сборка приложения Nocturne Push. Впервые прошла на раннере 09.12.2026: JDK 17, SDK 36
+  # и загрузка валидатора Watch Face Push из Google Maven работают. APK не сохраняется.
+  # Запускается только вручную (workflow_dispatch).
   apk:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04

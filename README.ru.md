@@ -1,6 +1,10 @@
-# nocturne-watch
+# Nocturne Watch
 
 [English](README.md) · **Русский**
+
+<p align="center">
+  <img src="docs/readme/cover.ru.webp" width="720" alt="Nocturne Watch · NOCTURNE // CYBER на круглом дисплее">
+</p>
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange)](LICENSE)
 [![check](https://github.com/therudywolf/nocturne-watch/actions/workflows/check.yml/badge.svg)](https://github.com/therudywolf/nocturne-watch/actions/workflows/check.yml)

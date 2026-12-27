@@ -44,7 +44,7 @@ BASE_SOURCES = {
     "WEATHER.IS_AVAILABLE": True, "WEATHER.IS_DAY": True, "WEATHER.CONDITION": 14,
     "WEATHER.TEMPERATURE": 7, "WEATHER.CONDITION_NAME": "Partly cloudy",
     "WEATHER.DAY_TEMPERATURE_LOW": -1, "WEATHER.DAY_TEMPERATURE_HIGH": 10,
-    "WEATHER.CHANCE_OF_PRECIPITATION": 35,
+    "WEATHER.CHANCE_OF_PRECIPITATION": 35, "WEATHER.UV_INDEX": 4,
     "WEATHER.HOURS.1.IS_AVAILABLE": True, "WEATHER.HOURS.3.IS_AVAILABLE": True,
     "WEATHER.HOURS.1.TEMPERATURE": 6, "WEATHER.HOURS.2.TEMPERATURE": 5, "WEATHER.HOURS.3.TEMPERATURE": 4,
     "WEATHER.HOURS.2.IS_AVAILABLE": True,
@@ -327,6 +327,22 @@ class Renderer:
                 self.cfg_colors[cid] = next(o for o in cfg if o.get("id") == value).get("colors").split()
             else:
                 self.cfg_choice[cid] = value
+        # WFF 5: слоты вне списков видны всегда. Из привязанных видны только выбранные.
+        linked, active = set(), set()
+        children, editable = set(), set()
+        for config in uc.findall("ListConfiguration"):
+            for option in config.findall("ListOption"):
+                slots = option.get("complicationSlotIds", "").split()
+                linked.update(slots)
+                ids = option.get("childSettingIds", "").split()
+                children.update(ids)
+                if option.get("id") == self.cfg_choice[config.get("id")]:
+                    active.update(slots)
+                    editable.update(ids)
+        self.disabled_slots = linked - active
+        self.hidden_settings = children - editable
+        self.frame_indices = {}
+        self.animations = {}
         self.bitmap_fonts = {}
         bf = self.root.find("BitmapFonts")
         if bf is not None:
@@ -377,6 +393,9 @@ class Renderer:
 
     # обход
     def render(self) -> Image.Image:
+        self.taps.clear()
+        self.tap_arcs.clear()
+        self.animations.clear()
         S = self.size * K
         canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         scene = self.root.find("Scene")
@@ -503,10 +522,17 @@ class Renderer:
             self.part_image(el, canvas, ox, oy, alpha)
         elif tag == "PartAnimatedImage":
             ctl = el.find("AnimationController")
-            if ctl is not None and ctl.get("beforePlaying") == "HIDE":
+            if alpha * self.alpha_of(el) <= 0:
+                return
+            self.animations[el.get("name")] = el
+            if ctl is not None and "TAP" in ctl.get("play", "").split():
+                self.taps.append((*self.part_box(el, ox, oy), el.get("name"), "rect"))
+            index = self.frame_indices.get(el.get("name"))
+            if index is None and ctl is not None and ctl.get("beforePlaying") == "HIDE":
                 return
             seq = el.find("SequenceImages")
-            first = seq.find("Image") if seq is not None else None
+            frames = [] if seq is None else seq.findall("Image")
+            first = frames[(index or 0) % len(frames)] if frames else None
             if first is not None:
                 self.part_image(el, canvas, ox, oy, alpha, first.get("resource"))
         elif tag == "PartText":
@@ -561,7 +587,8 @@ class Renderer:
         if im is None:
             return
         exact = im.width == 1 or im.height == 1 or (im.width, im.height) == (w, h)   # 1:1 и колонки — без сглаживания
-        im = im.resize((w * K, h * K), Image.NEAREST if exact else Image.BILINEAR)
+        pixel_art = res.startswith("shadowcoat_")
+        im = im.resize((w * K, h * K), Image.NEAREST if exact or pixel_art else Image.BILINEAR)
         im = self.tinted(im, el.get("tintColor"))
         self.blit(canvas, im, x, y, a)
 
@@ -621,7 +648,7 @@ class Renderer:
             return
         size = float(f.get("size"))
         font = self.font(f.get("family"), size)
-        while autosize and size > 12 and font.getlength(s) > w * K:
+        while autosize and size > int(f.get("minSize", 12)) and font.getlength(s) > w * K:
             size -= 1
             font = self.font(f.get("family"), size)
         col = self.color(f.get("color", "#FFFFFF"))
@@ -662,10 +689,16 @@ class Renderer:
         a0, a1 = float(tc.get("startAngle")), float(tc.get("endAngle"))
         sign = -1 if tc.get("direction") == "COUNTER_CLOCKWISE" else 1
         span = math.radians((sign * (a1 - a0)) % 360 or 360) * r
+        size = float(f.get("size"))
+        if tc.get("isAutoSize", "FALSE").upper() == "TRUE":
+            while size > int(f.get("minSize", 12)) and font.getlength(s) > span:
+                size -= 1
+                font = self.font(f.get("family"), size)
         while font.getlength(s) > span and len(s) > 1:
             s = s[:-2] + "…"
         total = font.getlength(s)
-        start = math.radians(a0) + sign * (span - total) / (2 * r)
+        fraction = {"START": 0.0, "CENTER": 0.5, "END": 1.0}[tc.get("align", "CENTER")]
+        start = math.radians(a0) + sign * fraction * (span - total) / r
         asc, desc = font.getmetrics()
         pos = 0.0
         for ch in s:
@@ -688,7 +721,8 @@ class Renderer:
         f = tt.find("Font")
         h24 = self.sources["IS_24_HOUR_MODE"]
         hh = self.sources["HOUR_0_23"] if h24 else self.sources["HOUR_1_12"]
-        s = f"{hh:02d}:{self.sources['MINUTE']:02d}"
+        mm = self.sources["MINUTE"]
+        s = {"hh": f"{hh:02d}", "mm": f"{mm:02d}", "hh:mm": f"{hh:02d}:{mm:02d}"}[tt.get("format")]
         x, y, w, h = ox + int(tt.get("x")), oy + int(tt.get("y")), int(tt.get("width")), int(tt.get("height"))
         layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         fake = ET.Element("Font", f.attrib)
@@ -839,6 +873,8 @@ class Renderer:
     def complication(self, el, canvas, ox, oy, alpha):
         a = alpha * self.alpha_of(el)
         sid = el.get("slotId")
+        if sid in self.disabled_slots:
+            return
         x, y, w, h = self.part_box(el, ox, oy)
         bshape = next((b for b in el if b.tag.startswith("Bounding")), None)
         if bshape is not None and bshape.tag != "BoundingArc":

@@ -1,5 +1,9 @@
 {
   "size": 438,
+  "shadowcoat": {
+    "eyes": [16, 20, 52, 26],
+    "mouth": [34, 44, 16, 18]
+  },
   "wolf_scale": 4,
   "roller": {
     "cell_w": 80,
@@ -28,7 +32,7 @@
     "h": 36,
     "glow_pad": 20
   },
-  "eyes_tap_pad": 26,
+  "eyes_tap_pad": 3,
   "grin": {
     "x": 52,
     "y": 120,
@@ -690,9 +694,17 @@
     "drawable/roll_hi.png",
     "drawable/shadowcoat_blink.png",
     "drawable/shadowcoat_body.png",
+    "drawable/shadowcoat_ears1.png",
+    "drawable/shadowcoat_ears2.png",
     "drawable/shadowcoat_eyes.png",
     "drawable/shadowcoat_howl.png",
+    "drawable/shadowcoat_rest.png",
     "drawable/shadowcoat_sleep.png",
+    "drawable/shadowcoat_stand.png",
+    "drawable/shadowcoat_walk0.png",
+    "drawable/shadowcoat_walk1.png",
+    "drawable/shadowcoat_walk2.png",
+    "drawable/shadowcoat_walk3.png",
     "drawable/star_cross.png",
     "drawable/star_dot.png",
     "drawable/time_scan.png",

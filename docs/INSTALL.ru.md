@@ -2,7 +2,7 @@
 
 [English](INSTALL.md) · **Русский**
 
-Для установки циферблата нужны Android SDK 36, JDK 17 и ADB. [Сборка](BUILD.ru.md).
+Для установки циферблата нужны Android SDK 37, JDK 17 и ADB. [Сборка](BUILD.ru.md).
 
 ## Включить отладку по Wi-Fi
 

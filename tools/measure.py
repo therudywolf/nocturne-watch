@@ -243,6 +243,11 @@ def where(stack, defaults: dict) -> str:
     path = list(stack)
     found = ""
     for outer, inner in zip(path, path[1:]):
+        if outer.tag == "Condition" and inner.tag == "Compare" and inner.get("expression") == "motion":
+            # Только точная проверка Live и заряда разрешает секундный источник внутри позы.
+            gate = outer.findtext("Expressions/Expression[@name='motion']")
+            if gate == '[CONFIGURATION.live] == "TRUE" && ([BATTERY_PERCENT] > 30 || [BATTERY_CHARGING_STATUS])':
+                return "live"
         if outer.tag == "BooleanConfiguration" and outer.get("id") == LIVE and inner.get("id") == "TRUE":
             return "live"
         if outer.tag == "ListConfiguration" and inner.tag == "ListOption":

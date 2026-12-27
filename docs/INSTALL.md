@@ -2,7 +2,7 @@
 
 **English** · [Русский](INSTALL.ru.md)
 
-Use Android SDK 36, JDK 17 and ADB to install the standalone face. See [Build](BUILD.md).
+Use Android SDK 37, JDK 17 and ADB to install the standalone face. See [Build](BUILD.md).
 
 ## Turn on wireless debugging
 

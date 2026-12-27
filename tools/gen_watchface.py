@@ -87,6 +87,12 @@ THEMES = [
     ("sunset", "#FF6A3D #FFC15E #FFF1E0 #C08A6A #2E1208"),
     ("okabe", "#E69F00 #56B4E9 #FFFFFF #A0A8B0 #1A1F2A"),   # пара Окабе — Ито: различима при дальтонизме
     ("hicon", "#FFE600 #00FFFF #FFFFFF #C8C8C8 #202020"),   # высокий контраст
+    ("glacier", "#6BB5FF #BFF7FF #F3FAFF #829CB3 #142438"),
+    ("infra", "#F73A35 #FF8066 #FFDFCE #A97771 #230909"),
+    ("aurora", "#18DCAD #A7B4FF #EAFFFF #7DACC0 #102427"),
+    ("cobalt", "#5897FF #FF653E #EFF6FF #89A9D2 #111F36"),
+    ("plum", "#CA82FF #FF97BD #FBF1FF #BA96C5 #25132C"),
+    ("copper", "#FF8047 #91C9CE #FFF5E1 #BF9B84 #251812"),
 ]
 EYE_COLORS = [
     ("blood", "#FF2A3A"), ("ember", "#FF7A1A"), ("neon", "#28FFFF"),
@@ -97,12 +103,14 @@ EYE_COLORS = [
 # новый вариант — в конец списка: id прежних не меняются, сохранённый выбор не съезжает
 BG_STYLES = ("grid", "scan", "clean")
 SEC_STYLES = ("comet", "scanner", "ticks", "pulse", "off", "smooth", "chase")
-DIGIT_STYLES = ("neon", "roller", "plain", "crt", "solid")
+DIGIT_STYLES = ("neon", "roller", "plain", "crt", "solid", "duo", "horizon")
 RING_STYLES = ("ticks", "hours", "none")
 DATE_FORMATS = ("dm", "md", "short")
-GAUGES = ("steps", "rain", "off")
-STRIPS = ("now", "hours", "range", "classic")
-AOD_STYLES = ("scan", "dim", "time")
+GAUGES = ("steps", "rain", "off", "count", "uv", "left", "alerts")
+STRIPS = ("now", "hours", "range", "classic", "compact", "hidden", "calm", "auto")
+AOD_STYLES = ("scan", "dim", "time", "eco")
+# В 2.0 shadow был переключателем. Первые два ID оставлены для старых пресетов.
+POSES = ("TRUE", "FALSE", "stand", "walk", "rest", "auto", "off")
 # Яркость цифр в AOD (alpha из 255). С запасом под бюджет measure.py (ток AOD ≤ 3 % у любой
 # темы): длинные подписи даты и погоды добавляют горящих пикселей.
 AOD_TIME = 200
@@ -180,24 +188,55 @@ STRINGS_RU = {
 }
 
 STRINGS_EN.update({
-    "shadow_label": "Shadowcoat · seated wolf", "panel_label": "Side instruments",
+    "panel_label": "Side instruments",
     "gauge_label": "Right gauge", "gauge_steps": "Step goal", "gauge_rain": "Chance of precipitation",
     "gauge_off": "Battery only", "strip_label": "Status row", "strip_now": "Conditions and chance of rain",
     "strip_hours": "Next two hours", "strip_range": "Daily low and high", "strip_classic": "Battery, moon and weather",
-    "reactions_label": "Shadowcoat · blink and howl", "fallback_label": "Forecast when calendar is empty",
+    "fallback_label": "Forecast when calendar is empty",
     "datefmt_short": "Day and short month", "flavor_classic": "Original 2.0",
     "slot_badge_left": "Left of date", "slot_badge_right": "Right of date",
     "slot_footer": "Under Shadowcoat", "slot_arc_left": "Lower left arc", "slot_arc_right": "Lower right arc",
 })
 STRINGS_RU.update({
-    "shadow_label": "Shadowcoat · сидящий волк", "panel_label": "Боковые индикаторы",
+    "panel_label": "Боковые индикаторы",
     "gauge_label": "Правая шкала", "gauge_steps": "Цель по шагам", "gauge_rain": "Вероятность осадков",
     "gauge_off": "Только заряд", "strip_label": "Строка состояния", "strip_now": "Погода и вероятность осадков",
     "strip_hours": "На два часа вперёд", "strip_range": "Минимум и максимум за день", "strip_classic": "Заряд, Луна и погода",
-    "reactions_label": "Shadowcoat · моргание и вой", "fallback_label": "Прогноз при пустом календаре",
+    "fallback_label": "Прогноз при пустом календаре",
     "datefmt_short": "Число и название месяца", "flavor_classic": "Оригинал 2.0",
     "slot_badge_left": "Слева от даты", "slot_badge_right": "Справа от даты",
     "slot_footer": "Под Ноктюрном", "slot_arc_left": "Нижняя дуга слева", "slot_arc_right": "Нижняя дуга справа",
+})
+
+STRINGS_EN.update({
+    "shadow_label": "Nocturne · pose", "shadow_true": "Seated", "shadow_false": "Hood",
+    "shadow_stand": "Standing", "shadow_walk": "Short walk", "shadow_rest": "Resting",
+    "shadow_auto": "Adaptive", "shadow_off": "No wolf", "reactions_label": "Wolf reactions and howl",
+    "gauge_count": "Steps today", "gauge_uv": "UV index", "strip_compact": "Current weather only",
+    "strip_hidden": "Hide status row", "aod_eco": "Dim time only",
+    "theme_glacier": "Glacier", "theme_infra": "Infrared", "theme_aurora": "Aurora",
+    "flavor_trail": "Trail", "flavor_north": "North", "flavor_den": "Den", "flavor_focus": "Focus",
+    "theme_cobalt": "Cobalt", "theme_plum": "Plum", "theme_copper": "Copper",
+    "digits_duo": "Two-tone", "digits_horizon": "Horizon",
+    "gauge_left": "Steps remaining", "gauge_alerts": "Unread notifications",
+    "strip_calm": "Quiet · hide weather, badges and event", "strip_auto": "Adaptive weather",
+    "flavor_coast": "Coast", "flavor_dusk": "Dusk", "flavor_forge": "Copper",
+    "flavor_silence": "Silence", "flavor_route": "Route",
+})
+STRINGS_RU.update({
+    "shadow_label": "Ноктюрн · поза", "shadow_true": "Сидит", "shadow_false": "В капюшоне",
+    "shadow_stand": "Стоит боком", "shadow_walk": "Короткий шаг", "shadow_rest": "Лежит",
+    "shadow_auto": "По ситуации", "shadow_off": "Без волка", "reactions_label": "Реакции волка и вой",
+    "gauge_count": "Шаги за день", "gauge_uv": "УФ-индекс", "strip_compact": "Только текущая погода",
+    "strip_hidden": "Без строки", "aod_eco": "Только время, тускло",
+    "theme_glacier": "Ледник", "theme_infra": "Инфракрасный", "theme_aurora": "Сияние",
+    "flavor_trail": "Тропа", "flavor_north": "Север", "flavor_den": "Логово", "flavor_focus": "Фокус",
+    "theme_cobalt": "Кобальт", "theme_plum": "Слива", "theme_copper": "Медь",
+    "digits_duo": "Два тона", "digits_horizon": "Горизонт",
+    "gauge_left": "Шагов до цели", "gauge_alerts": "Непрочитанные уведомления",
+    "strip_calm": "Тишина · без погоды, значков и события", "strip_auto": "Погода по ситуации",
+    "flavor_coast": "Берег", "flavor_dusk": "Сумерки", "flavor_forge": "Медь",
+    "flavor_silence": "Тишина", "flavor_route": "Маршрут",
 })
 
 # ── раскладка ────────────────────────────────────────────────────────────
@@ -214,7 +253,7 @@ L = {
     # дата: y, высота, кегль, x разделителя. Разделитель левее центра — «ПН | 16.11»
     # тогда стоит по центру целиком (±63 px) и не задевает концы дуги события
     "date": (64, 34, 28, C - 14),
-    "time_y": 98, "time_w": 360,              # высота рамки — A["time"]["box_h"]: 98..226
+    "time_y": 88, "time_w": 360,              # единая базовая линия с панелью и без неё
     # батарея · Луна · погода: y, высота, кегль. Цифры времени кончаются на y≈210,
     # строка статуса стоит сразу под ними — и на 6 px выше вершины капюшона
     "info": (211, 33, 26),
@@ -257,7 +296,7 @@ GLITCH_ON = '[CONFIGURATION.glitch] == "TRUE"'
 MOODS_ON = '[CONFIGURATION.moods] == "TRUE"'
 NIGHT_ON = '[CONFIGURATION.night] == "TRUE"'
 WXBG_ON = '[CONFIGURATION.wxbg] == "TRUE"'
-SHADOW = '[CONFIGURATION.shadow] == "TRUE"'
+REACT = '[CONFIGURATION.reactions] == "TRUE"'
 PANEL_ON = '[CONFIGURATION.panel] == "TRUE"'
 # календарь волка: пятница 13-е (DAY_OF_WEEK: 1 — воскресенье), Хеллоуин, Новый год
 FRIDAY_13 = "([DAY] == 13 && [DAY_OF_WEEK] == 6)"
@@ -287,7 +326,7 @@ RING_FPS = 30
 
 
 # ── живой режим ──────────────────────────────────────────────────────────
-# Всё, что пульсирует по [SECOND], живёт внутри варианта TRUE настройки «live». В экономном
+# Пульсации по [SECOND] включаются через live_only или условие motion. В экономном
 # режиме этой ветки в дереве нет: выражений с [SECOND] вне кольца секунд не остаётся, и
 # рантайму незачем просыпаться каждую секунду. Раньше пульсация была тернарным оператором
 # «live ? пульс : константа» — выражение ссылалось на [SECOND] и при выключенном режиме.
@@ -306,17 +345,10 @@ def option_child(cfg_id, option, child):
     return child
 
 
-def live_pair(make) -> E:
-    """Одно место сцены в двух вариантах: make(True) — для живого режима, make(False) — для
-    экономного. Не ставить внутрь варианта другой настройки (см. шапку файла)."""
-    return E("BooleanConfiguration", id="live")[
-        E("BooleanOption", id="TRUE")[option_child("live", "TRUE", make(True))],
-        E("BooleanOption", id="FALSE")[option_child("live", "FALSE", make(False))]]
-
-
 def live_only(child) -> E:
-    """Деталь, которая есть только в живом режиме."""
-    return E("BooleanConfiguration", id="live")[E("BooleanOption", id="TRUE")[option_child("live", "TRUE", child)]]
+    """При низком заряде исключаем всё поддерево, в том числе источники времени."""
+    enabled = condition([("charged", BATTERY_OK, child)])
+    return E("BooleanConfiguration", id="live")[E("BooleanOption", id="TRUE")[option_child("live", "TRUE", enabled)]]
 
 
 def pulse(target, on_expr, off_value, duration, interp="EASE_IN_OUT", low=None, **kw) -> E:
@@ -345,7 +377,7 @@ def img(name, res, x, y, w, h, tint=None, alpha=None, extra=()) -> E:
 
 
 def text(name, x, y, w, h, family, size, color, template=None, params=(), align="CENTER",
-         alpha=None, upper=False, ellipsis=True, extra=(), literal=None, autosize=False) -> E:
+         alpha=None, upper=False, ellipsis=True, extra=(), literal=None, autosize=False, min_size=13) -> E:
     """autosize — WFF v3+: длинный текст (значения Samsung вроде «Стресс», «Энергия»)
     уменьшается до размера рамки (не меньше 12 px), а не обрезается многоточием."""
     if literal is not None:
@@ -353,7 +385,7 @@ def text(name, x, y, w, h, family, size, color, template=None, params=(), align=
     else:
         tpl = E("Template")[template, [E("Parameter", expression=p) for p in params]]
         content = E("Upper")[tpl] if upper else tpl
-    font = E("Font", family=family, size=size, color=color)[content]
+    font = E("Font", family=family, size=size, minSize=min_size if autosize else None, color=color)[content]
     return E("PartText", name=name, x=x, y=y, width=w, height=h, alpha=alpha)[
         extra, E("Text", align=align, ellipsis=ellipsis, isAutoSize=True if autosize else None)[font]]
 
@@ -405,9 +437,23 @@ def black(name, x, y, w, h, alpha=None, extra=()) -> E:
 # ── пользовательские настройки ───────────────────────────────────────────
 
 def user_configurations() -> E:
+    def option(cfg_id, value):
+        extra = {}
+        if cfg_id == "shadow":
+            if value != "FALSE":
+                extra["complicationSlotIds"] = "6 7 8"
+            if value in ("TRUE", "FALSE", "walk", "auto"):
+                extra["childSettingIds"] = "reactions"
+        elif cfg_id == "digits" and value != "crt":
+            extra["childSettingIds"] = "glitch"
+        elif cfg_id == "strip" and value != "calm":
+            extra["complicationSlotIds"] = "3 4 5"
+            extra["childSettingIds"] = "fallback"
+        return E("ListOption", id=value, displayName=f"{cfg_id}_{value.lower()}", **extra)
+
     def choice(cfg_id, ids, default):
         return E("ListConfiguration", id=cfg_id, displayName=f"{cfg_id}_label", defaultValue=default)[
-            [E("ListOption", id=i, displayName=f"{cfg_id}_{i}") for i in ids]]
+            [option(cfg_id, i) for i in ids]]
 
     def switch(cfg_id, default):
         return E("BooleanConfiguration", id=cfg_id, displayName=f"{cfg_id}_label", defaultValue=default)
@@ -431,7 +477,7 @@ def user_configurations() -> E:
         switch("glitch", "TRUE"),
         switch("moods", "TRUE"),
         switch("night", "TRUE"),
-        switch("shadow", "TRUE"),
+        choice("shadow", POSES, "TRUE"),
         switch("panel", "TRUE"),
         choice("gauge", GAUGES, "steps"),
         choice("strip", STRIPS, "now"),
@@ -444,28 +490,50 @@ def user_configurations() -> E:
 # AOD остаётся личным выбором. Только «Эконом» выключает живые эффекты.
 def _flavor(theme, eyes, bg, secs, digits, ring="ticks", wxbg="TRUE", glitch="TRUE", moods="TRUE"):
     return dict(theme=theme, eyes=eyes, bg=bg, secs=secs, digits=digits, ring=ring, wxbg=wxbg,
-                glitch=glitch, moods=moods, night="TRUE")
+                glitch=glitch, moods=moods, night="TRUE", panel="TRUE", gauge="steps", strip="now",
+                shadow="TRUE", reactions="TRUE")
 
 
 FLAVORS = [
     ("nocturne", _flavor("cyber", "blood", "grid", "off", "neon", ring="none")
      | dict(shadow="TRUE", panel="TRUE", gauge="steps", strip="now", datefmt="short", reactions="TRUE")),
     # Хати — волк, что гонит Луну: у его пресета кольцо «Погоня»
-    ("hati", _flavor("ice", "neon", "scan", "chase", "roller")),
-    ("synth", _flavor("synth", "violet", "grid", "comet", "neon")),
-    ("matrix", _flavor("matrix", "toxic", "scan", "pulse", "crt")),
-    ("candle", _flavor("candle", "ember", "clean", "ticks", "neon", ring="hours", wxbg="FALSE", glitch="FALSE")),
+    ("hati", _flavor("ice", "neon", "scan", "chase", "roller", ring="none")
+     | dict(shadow="walk", gauge="left", strip="compact")),
+    ("synth", _flavor("synth", "violet", "grid", "comet", "neon", ring="none")),
+    ("matrix", _flavor("matrix", "toxic", "scan", "pulse", "crt", ring="none")
+     | dict(shadow="stand", gauge="alerts", strip="range")),
+    ("candle", _flavor("candle", "ember", "clean", "off", "neon", ring="none", wxbg="FALSE", glitch="FALSE")
+     | dict(shadow="rest", strip="compact")),
     ("minimal", _flavor("mono", "ghost", "clean", "off", "plain", ring="none", wxbg="FALSE", glitch="FALSE",
-                        moods="FALSE")),
+                        moods="FALSE") | dict(panel="FALSE", strip="compact", shadow="off")),
     # ── добавлены в 2.0 ──
-    ("edge", _flavor("edge", "pink", "scan", "scanner", "solid")),
-    ("eclipse", _flavor("blood", "ember", "clean", "chase", "solid", ring="hours", glitch="FALSE")),
-    ("fenrir", _flavor("moon", "ice", "grid", "chase", "neon")),
+    ("edge", _flavor("edge", "pink", "scan", "scanner", "solid", ring="none")),
+    ("eclipse", _flavor("blood", "ember", "clean", "chase", "solid", ring="none", glitch="FALSE")),
+    ("fenrir", _flavor("moon", "ice", "grid", "chase", "neon", ring="none") | dict(shadow="auto")),
     # secs=off убирает кольцо, но не пульсацию волка и свечения при сохранённом live=TRUE.
     ("saver", _flavor("cyber", "blood", "clean", "off", "crt", ring="none", wxbg="FALSE", glitch="FALSE")
               | {"live": "FALSE", "reactions": "FALSE"}),
     ("classic", _flavor("cyber", "blood", "grid", "comet", "neon")
      | dict(shadow="FALSE", panel="FALSE", datefmt="dm", strip="classic")),
+    ("trail", _flavor("aurora", "neon", "clean", "off", "solid", ring="none")
+     | dict(shadow="walk", panel="TRUE", gauge="count", strip="hours", reactions="TRUE")),
+    ("north", _flavor("glacier", "ice", "grid", "chase", "neon", ring="none")
+     | dict(shadow="auto", panel="TRUE", gauge="rain", strip="range", reactions="TRUE")),
+    ("den", _flavor("infra", "ember", "clean", "off", "crt", ring="none", glitch="FALSE", wxbg="FALSE")
+     | dict(shadow="rest", panel="TRUE", gauge="off", strip="compact")),
+    ("focus", _flavor("mono", "ghost", "clean", "off", "plain", ring="none", glitch="FALSE", wxbg="FALSE")
+     | dict(shadow="off", panel="FALSE", strip="hidden")),
+    ("coast", _flavor("cobalt", "ice", "clean", "off", "duo", ring="none", glitch="FALSE")
+     | dict(strip="auto", gauge="alerts")),
+    ("dusk", _flavor("plum", "violet", "scan", "off", "horizon", ring="none", glitch="FALSE")
+     | dict(strip="classic", panel="FALSE", shadow="auto")),
+    ("forge", _flavor("copper", "ember", "clean", "off", "horizon", ring="none", glitch="FALSE")
+     | dict(strip="range", gauge="uv", shadow="stand")),
+    ("silence", _flavor("moon", "ice", "clean", "off", "crt", ring="none", wxbg="FALSE", glitch="FALSE")
+     | dict(strip="calm", panel="FALSE", shadow="rest", reactions="FALSE")),
+    ("route", _flavor("teal", "neon", "clean", "off", "duo", ring="none", glitch="FALSE")
+     | dict(strip="hours", gauge="left", shadow="walk")),
 ]
 
 
@@ -774,16 +842,17 @@ def seconds_ring() -> E:
 
 # ── дуга события сверху (LONG_TEXT) ──────────────────────────────────────
 
-def arc_text(name, color, template=None, params=(), literal=None, alpha=None) -> E:
+def arc_text(name, color, template=None, params=(), literal=None, alpha=None, segment=None, align="CENTER") -> E:
     r, span = L["arc_r"], L["arc_span"]
+    start, end = segment or (-span, span)
     if literal is not None:
         content = literal
     else:
         content = E("Template")[template, [E("Parameter", expression=p) for p in params]]
     return E("PartText", name=name, x=0, y=0, width=SIZE, height=SIZE, alpha=alpha)[
         E("TextCircular", centerX=C, centerY=C, width=2 * r, height=2 * r,
-          startAngle=-span, endAngle=span, align="CENTER", ellipsis=True)[
-            E("Font", family=SEMI, size=L["arc_size"], color=color)[content]]]
+          startAngle=start, endAngle=end, align=align, ellipsis=True, isAutoSize=True)[
+            E("Font", family=SEMI, size=L["arc_size"], minSize=14, color=color)[content]]]
 
 
 FORECAST_OK = ("[WEATHER.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_AVAILABLE] && "
@@ -799,8 +868,8 @@ def forecast_arc() -> E:
     четвёрка («+1ч 6°» выглядело как «+14 6°»). Надписи на дуге не зависят от языка часов:
     в XML циферблата нельзя сослаться на строковый ресурс."""
     soon = [(f"soon{h}", f"{DRY_NOW} && {WET_IN[h]}",
-             arc_text(f"arc_soon{h}", TEXT, f"+{h}h  %s  ·  %s°",
-                      [f"[WEATHER.HOURS.{h}.CONDITION_NAME]", f"[WEATHER.HOURS.{h}.TEMPERATURE]"]))
+             arc_text(f"arc_soon{h}", TEXT, f"+{h}h  %s°  ·  %s",
+                      [f"[WEATHER.HOURS.{h}.TEMPERATURE]", f"[WEATHER.HOURS.{h}.CONDITION_NAME]"]))
             for h in (1, 2, 3)]
     return condition(
         [("new_year", NEW_YEAR, arc_text("arc_ny", CHROME, literal="HAPPY NEW YEAR  //  WOLF OS"))]
@@ -821,8 +890,10 @@ def top_arc_slot() -> E:
     def body():
         return condition(
             [("tt", "[COMPLICATION.TITLE] != null && [COMPLICATION.TEXT] != null",
-              arc_text("arc_tt", TEXT, "%s  ·  %s", ["[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"])),
-             ("t", "[COMPLICATION.TEXT] != null", arc_text("arc_t", TEXT, "%s", ["[COMPLICATION.TEXT]"]))],
+              [arc_text("arc_title", INFO, "%s", ["[COMPLICATION.TITLE]"], segment=(-span, -2), align="END"),
+               arc_text("arc_text", TEXT, "%s", ["[COMPLICATION.TEXT]"], segment=(2, span), align="START")]),
+             ("t", "[COMPLICATION.TEXT] != null", arc_text("arc_t", TEXT, "%s", ["[COMPLICATION.TEXT]"])),
+             ("title", "[COMPLICATION.TITLE] != null", arc_text("arc_only", TEXT, "%s", ["[COMPLICATION.TITLE]"]))],
             default=idle())
 
     return E("ComplicationSlot", slotId="5", displayName="slot_top", x=0, y=0, width=SIZE, height=SIZE,
@@ -977,7 +1048,7 @@ def date_block() -> E:
     return group("date", x0, y, x1 - x0, h,
                  E("Launch", target="CALENDAR"),
                  text("dow", 0, 0, sep - 9 - x0, h, BOLD, size, CHROME, "%s", ["[DAY_OF_WEEK_S]"],
-                      align="END", upper=True),
+                      align="END", upper=True, autosize=True),
                  E("PartDraw", name="date_sep", x=sep - 2 - x0, y=0, width=4, height=h, alpha=200)[
                      line(2, 8, 2, h - 8, DIM, 2)],
                  # порядок дня и месяца — настройкой: «16.11» или «11/16»
@@ -1051,27 +1122,60 @@ def time_block() -> E:
                 clock(tt(0, WHITE), mask=True),
                 fill("crt_base", CHROME, alpha=46, extra=ambient(0, 0.5)),
                 img("crt_rows", "aod_scan", 0, 0, w, h, tint=CHROME))
-    digits = list_cfg("digits", {
+    def bands(name, blocks):
+        # Единая маска TimeText сохраняет разрядность и системный формат времени.
+        paint = E("PartDraw", name=f"{name}_bands", x=0, y=0, width=w, height=h)[
+            [E("Rectangle", x=x0, y=y0, width=bw, height=bh)[E("Fill", color=color)]
+             for x0, y0, bw, bh, color in blocks]]
+        return group(f"digits_{name}", 0, 0, w, h, ghosts(), group(
+            f"time_{name}", 0, 0, w, h, ambient(0), clock(tt(0, WHITE), mask=True), paint), aod_only())
+
+    def duo():
+        # У «11» и «08» разная ширина. Цвет привязывается к полю времени, а не к пикселям.
+        def part(fmt, pos, align, color):
+            return E("TimeText", format=fmt, hourFormat="SYNC_TO_DEVICE", align=align,
+                     x=pos, y=0, width=w // 2 - 19, height=h)[
+                E("Font", family=TIME_FONT, size=size, color=color)]
+
+        def halves(name, dx=0, tint=None, alpha=None):
+            return group(name, dx, 0, w, h,
+                         clock(part("hh", 0, "END", tint or TEXT),
+                               part("mm", w // 2 + 19, "START", tint or CHROME)),
+                         text(name + "_colon", w // 2 - 20, 0, 40, h, TIME_FONT, size, tint or INFO,
+                              literal=":"), alpha=alpha)
+
+        trails = group("duo_glitch", 0, 0, w, h, glitch_gate(),
+                       halves("duo_cold", -3, INFO, 150), halves("duo_hot", 3, CHROME, 170))
+        return group("digits_duo", 0, 0, w, h, group("duo_active", 0, 0, w, h,
+                     ambient(0), trails, halves("duo_clock")), aod_only())
+
+    digits = {
         "neon": group("digits_neon", 0, 0, w, h, ghosts(), neon, aod_only()),
         "roller": group("digits_roller", 0, 0, w, h, roller(w, h), aod_only()),
         "plain": group("digits_plain", 0, 0, w, h, ghosts(), clock(tt(0, TEXT, 255, 0)), aod_only()),
         "crt": group("digits_crt", 0, 0, w, h, crt),
         "solid": group("digits_solid", 0, 0, w, h, ghosts(), clock(tt(0, CHROME, 255, 0)), aod_only()),
-    })
+        "duo": duo(),
+        "horizon": bands("horizon", [(0, 0, w, 62, CHROME), (0, 65, w, 45, TEXT),
+                                     (0, 103, w, 4, INFO)]),
+    }
     gb = A["glitch"]       # кадры обрезаны по общей рамке: x, y — её смещение в исходном кадре
     # глитч-всплеск — разово, когда поднимаешь запястье (не каждую минуту)
-    burst = bool_cfg("glitch", E("PartAnimatedImage", name="glitch_burst",
+    burst = E("PartAnimatedImage", name="glitch_burst",
                                  x=(w - gb["full_w"]) // 2 + gb["x"], y=(h - gb["full_h"]) // 2 + gb["y"],
                                  width=gb["w"], height=gb["h"], tintColor=INFO, alpha=170)[
         ambient(0),
         E("AnimationController", play="ON_VISIBLE", beforePlaying="HIDE",
           afterPlaying="HIDE", repeat=False, loopCount=1),
         E("SequenceImages", loopCount=1, frameRate=20)[
-            [E("Image", resource=f"glitch_{i}") for i in range(A["glitch"]["frames"])]]])
+            [E("Image", resource=f"glitch_{i}") for i in range(A["glitch"]["frames"])]]]
+    for style, layer in digits.items():
+        if style != "crt":
+            layer.add(condition([("burst", f"({GLITCH_ON}) && {BATTERY_OK}", burst)]))
     # Невидимые поля рамки цифр заходят на соседние действия. Тап ограничен видимой строкой.
     return group("time", x, y, w, h,
-                 tf("scaleX", f"({PANEL_ON}) ? 0.86 : 1"), tf("y", f"({PANEL_ON}) ? 88 : {y}"),
-                 glow_img, digits, burst)
+                 tf("scaleX", f"({PANEL_ON}) ? 0.86 : 1"),
+                 glow_img, list_cfg("digits", digits))
 
 
 HOUR = "([IS_24_HOUR_MODE] ? [HOUR_0_23] : [HOUR_1_12])"
@@ -1111,7 +1215,7 @@ def roller(w, h) -> E:
     return group("roller", 0, y0, w, ch, ambient(0, 0.5), ghosts, digits, colon)
 
 
-def info_block(animated=True) -> list:
+def info_block() -> list:
     """Строка статуса под временем: «76 ▭  ☾  ☁ 7°» — числа снаружи, значки у Луны.
     Батарея, Луна и погода — в одной пиксельной сетке (точка рисунка = 3 px экрана).
     Знака «%» нет: рядом значок батареи, а без знака строка симметрична относительно Луны."""
@@ -1165,7 +1269,7 @@ def info_block(animated=True) -> list:
     moon = group("moon", C - mw // 2, y, mw, h,
                  E("Launch", target="MUSIC_PLAYER"),
                  ambient(0, 0.35, 0.1),
-                 live_pair(halo) if animated else halo(False),
+                 motion(halo),
                  E("PartText", name="moon_phase", x=(mw - s) // 2, y=(h - s) // 2, width=s, height=s,
                    tintColor=TEXT, alpha=235)[
                      E("Text")[E("BitmapFont", family="moon", size=s)[
@@ -1235,12 +1339,32 @@ def instruments() -> E:
         gauge("steps_arc", 45, 85, "[STEP_PERCENT]", CHROME),
         img("goal_icon", "ic_paw", 374, 159, 22, 20, tint=CHROME),
         value("goal_pct", 357, "[STEP_PERCENT]")])
+    count = pair("step_count_panel", [
+        gauge("count_arc", 45, 85, "[STEP_PERCENT]", CHROME),
+        img("count_icon", "ic_paw", 374, 159, 22, 20, tint=CHROME),
+        text("today", 356, 181, 56, 23, BOLD, 18, TEXT, "%s", ["[STEP_COUNT]"], autosize=True)])
+    left = pair("remaining", [
+        gauge("remaining_arc", 45, 85, "100 - [STEP_PERCENT]", CHROME),
+        img("remaining_icon", "ic_paw", 374, 159, 22, 20, tint=CHROME),
+        text("remaining_steps", 357, 181, 56, 23, BOLD, 18, TEXT, "%s",
+             ["[STEP_COUNT] >= [STEP_GOAL] ? 0 : [STEP_GOAL] - [STEP_COUNT]"], autosize=True)])
+    alerts = pair("notifications", [
+        E("PartDraw", name="envelope", x=373, y=161, width=23, height=17)[
+            E("Rectangle", x=1, y=1, width=21, height=15)[E("Stroke", color=CHROME, thickness=2)],
+            line(1, 2, 11, 10, CHROME, 2), line(11, 10, 22, 2, CHROME, 2)],
+        text("unread", 357, 181, 56, 23, BOLD, 18, TEXT, "%s", ["[UNREAD_NOTIFICATION_COUNT]"],
+             autosize=True)])
+    uv = pair("uv_panel", condition([("ready", "[WEATHER.IS_AVAILABLE]", [
+        gauge("uv_arc", 45, 85, "[WEATHER.UV_INDEX] * 100 / 11", CHROME),
+        text("uv_title", 357, 156, 56, 23, BOLD, 16, CHROME, literal="UV"),
+        text("uv_index", 357, 181, 56, 23, BOLD, 18, TEXT, "%s", ["[WEATHER.UV_INDEX]"])])]))
     rain = pair("rain_panel", condition([("ready", "[WEATHER.IS_AVAILABLE]", [
         gauge("rain_arc", 45, 85, "[WEATHER.CHANCE_OF_PRECIPITATION]", CHROME),
         img("chance_drop", "ic_drop", 377, 157, 16, 22, tint=CHROME),
         value("chance_pct", 357, "[WEATHER.CHANCE_OF_PRECIPITATION]")])]))
     return group("instruments", 0, 0, SIZE, SIZE, ambient(0, 0.3),
-                 list_cfg("gauge", {"steps": steps, "rain": rain, "off": pair("battery_only", [])}))
+                 list_cfg("gauge", {"steps": steps, "rain": rain, "off": pair("battery_only", []),
+                                    "count": count, "uv": uv, "left": left, "alerts": alerts}))
 
 
 def weather_strip() -> E:
@@ -1279,17 +1403,32 @@ def weather_strip() -> E:
     unavailable = row("missing", [
         img("unknown", "wx_unknown", 114, 3, 32, 32, tint=DIM),
         text("missing_temp", 147, 0, 100, 38, BOLD, 23, DIM, literal="--°")])
-    choices = list_cfg("strip", {
-        "now": row("now", detail()),
-        "hours": row("hours", condition([
+
+    def available(name, content):
+        return condition([("wx", "[WEATHER.IS_AVAILABLE]", row(name, content))], default=unavailable)
+
+    # Когда скоро начнутся осадки, сохраняем событие календаря и показываем час в строке погоды.
+    upcoming = []
+    for h in (1, 2, 3):
+        src = f"WEATHER.HOURS.{h}"
+        upcoming.append((f"wet_{h}", f"{DRY_NOW} && {WET_IN[h]}", [
+            current(), text("starts", 114, 0, 54, 38, BOLD, 19, INFO, literal=f"+{h}h"),
+            text("incoming", 170, 0, 127, 38, SEMI, 18, TEXT, "%s",
+                 [f"[{src}.CONDITION_NAME]"], autosize=True),
+            text("incoming_temp", 300, 0, 58, 38, BOLD, 20, TEXT, "%s°",
+                 [f"[{src}.TEMPERATURE]"], autosize=True)]))
+    return list_cfg("strip", {
+        "now": available("now", detail()),
+        "hours": available("hours", condition([
             ("two", "[WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_AVAILABLE]", hours)],
             default=detail())),
-        "range": row("range", span),
-        "classic": group("moon_row", 0, 0, SIZE, SIZE, info_block(animated=False)),
+        "range": available("range", span),
+        "classic": group("moon_row", 0, 0, SIZE, SIZE, info_block()),
+        "compact": available("compact", group("centered_temp", 124, 0, 112, 38, current())),
+        "hidden": nothing("strip_off"),
+        "calm": nothing("strip_calm"),
+        "auto": available("adaptive_weather", condition(upcoming, default=detail())),
     })
-    return condition([("classic", f"!({PANEL_ON})", info_block()),
-                      ("wx", "[WEATHER.IS_AVAILABLE]", group("strip", 0, 0, SIZE, SIZE, choices))],
-                     default=unavailable)
 
 
 def extra_slots() -> list:
@@ -1307,8 +1446,8 @@ def extra_slots() -> list:
                         "MONOCHROMATIC_IMAGE": img("badge", "[COMPLICATION.MONOCHROMATIC_IMAGE]",
                                                    5, 5, 26, 26, tint=TEXT),
                         "SMALL_IMAGE": img("badge_color", "[COMPLICATION.SMALL_IMAGE]", 4, 4, 28, 28),
-                        "SHORT_TEXT": text("badge_value", 0, 4, 36, 28, BOLD, 16, TEXT, "%s",
-                                           ["[COMPLICATION.TEXT]"], autosize=True),
+                        "SHORT_TEXT": text("badge_value", 0, 4, 36, 28, SEMI, 16, TEXT, "%s",
+                                           ["[COMPLICATION.TEXT]"], autosize=True, min_size=12),
                     })
 
     def bottom(sid, side, mid):
@@ -1316,22 +1455,19 @@ def extra_slots() -> list:
         a, b = mid + 13, mid - 13
 
         def caption():
-            return condition([("seated", SHADOW,
-                              E("PartText", name=f"lower_{side}", x=0, y=0, width=SIZE, height=SIZE)[
-                                  E("TextCircular", centerX=C, centerY=C, width=382, height=382,
-                                    direction="COUNTER_CLOCKWISE", startAngle=a, endAngle=b,
-                                    align="CENTER", ellipsis=True)[
-                                      E("Font", family=SEMI, size=16, color=TEXT)[
-                                          E("Template")["%s", E("Parameter", expression="[COMPLICATION.TEXT]")]]]])])
+            return E("PartText", name=f"lower_{side}", x=0, y=0, width=SIZE, height=SIZE)[
+                E("TextCircular", centerX=C, centerY=C, width=382, height=382,
+                  direction="COUNTER_CLOCKWISE", startAngle=a, endAngle=b,
+                  align="CENTER", ellipsis=True, isAutoSize=True)[
+                    E("Font", family=SEMI, size=16, minSize=13, color=TEXT)[
+                        E("Template")["%s", E("Parameter", expression="[COMPLICATION.TEXT]")]]]]
 
         return slot(sid, f"slot_arc_{side}", 0, 0, SIZE, SIZE,
                     E("BoundingArc", centerX=C, centerY=C, width=406, height=406, thickness=24,
                       direction="COUNTER_CLOCKWISE", startAngle=a, endAngle=b),
                     {"SHORT_TEXT": caption(), "LONG_TEXT": caption()})
 
-    footer = condition([("seated", SHADOW,
-                         text("footer_value", 0, 0, 84, 24, SEMI, 16, TEXT, "%s",
-                              ["[COMPLICATION.TEXT]"], autosize=True))])
+    footer = text("footer_value", 0, 0, 84, 24, SEMI, 16, TEXT, "%s", ["[COMPLICATION.TEXT]"], autosize=True)
     return [badge(3, 102, "left"), badge(4, 336, "right"),
             slot(6, "slot_footer", 177, 391, 84, 24, E("BoundingBox", x=0, y=0, width=84, height=24),
                  {"SHORT_TEXT": footer}),
@@ -1340,29 +1476,38 @@ def extra_slots() -> list:
 
 def seated(live: bool) -> E:
     # Слой глаз один и тот же для всех тем, цвет выбирается независимо от шерсти.
-    def sprite(name, tint=None, extra=()):
-        return img(f"seat_{name}", f"shadowcoat_{name}", 0, 0, 84, 144, tint=tint, extra=extra)
+    eye_rect = A["shadowcoat"]["eyes"]
 
-    def sequence(name, play, frames, tint=None, hide=False):
+    def sprite(name, tint=None, extra=()):
+        box = (0, 0, 84, 144) if name == "body" else eye_rect
+        return img(f"seat_{name}", f"shadowcoat_{name}", *box, tint=tint, extra=extra)
+
+    def sequence(name, play, frames, box, tint=None, hide=False):
         rest = "HIDE" if hide else "FIRST_FRAME"
-        return E("PartAnimatedImage", name=name, x=0, y=0, width=84, height=144, tintColor=tint)[
+        x, y, w, h = box
+        return E("PartAnimatedImage", name=name, x=x, y=y, width=w, height=h, tintColor=tint)[
             E("AnimationController", play=play, beforePlaying=rest, afterPlaying=rest,
               repeat=False, loopCount=1),
             E("SequenceImages", loopCount=1, frameRate=14)[
                 [E("Image", resource=f"shadowcoat_{frame}") for frame in frames]]]
 
-    reactions = '[CONFIGURATION.reactions] == "TRUE"'
-    blink = sequence("seat_blink", "ON_VISIBLE TAP", ["eyes", "blink", "sleep", "blink"], EYE)
-    howl = sequence("seat_howl", "ON_NEXT_HOUR", ["howl"] * 7, hide=True)
+    reactions = f"({REACT}) && {BATTERY_OK}"
+    blink = sequence("seat_blink", "ON_VISIBLE TAP", ["eyes", "blink", "sleep", "blink"], eye_rect, EYE)
+    howl = sequence("seat_howl", "ON_NEXT_HOUR", ["howl"] * 7, A["shadowcoat"]["mouth"], hide=True)
+    ears = E("PartAnimatedImage", name="seat_ears", x=16, y=0, width=52, height=20)[
+        E("AnimationController", play="ON_VISIBLE TAP", beforePlaying="HIDE", afterPlaying="HIDE",
+          repeat=False, loopCount=1),
+        E("SequenceImages", loopCount=1, frameRate=9)[
+            [E("Image", resource=f"shadowcoat_ears{i}") for i in (1, 2, 2, 1)]]]
     sleepy = f"({MOODS_ON}) && {LOWBAT}"
     eyes_open = condition([("sleep", sleepy, sprite("sleep", EYE)),
                            ("react", reactions, blink)], default=sprite("eyes", EYE))
     return group("shadowcoat", C - 42, 247, 84, 144,
-                 pulse("y", "([SECOND] % 4 >= 2) ? 244 : 247", 247, 1.8) if live else None,
+                 pulse("y", "([SECOND] % 4 >= 2) ? 244 : 247", 247, 1.8, fps=4) if live else None,
                  sprite("body", extra=ambient(0)),
                  group("seat_awake", 0, 0, 84, 144, ambient(0), eyes_open,
-                       condition([("hour", f"({reactions}) && !({sleepy})", howl)])),
-                 img("seat_aod", "shadowcoat_eyes", 0, 0, 84, 144, tint=EYE, alpha=0, extra=ambient(150)))
+                       condition([("awake", reactions, [ears, howl])])),
+                 img("seat_aod", "shadowcoat_eyes", *eye_rect, tint=EYE, alpha=0, extra=ambient(150)))
 
 
 # ── Ноктюрн ─────────────────────────────────────────────────────────────
@@ -1391,7 +1536,7 @@ def eyes(state, live, glow_alpha=210, animated=False) -> E:
 
 
 def wolf(live: bool) -> E:
-    """Ноктюрн целиком — в двух вариантах (см. live_pair): живой дышит и тлеет, экономный
+    """Ноктюрн целиком — в двух вариантах (см. motion): живой дышит и тлеет, экономный
     стоит. «Настроение волка» включается прозрачностью, а не вложенной настройкой."""
     gp = WOLF["glow_pad"]
     rim_glow = img("wolf_rim_glow", "wolf_rim_glow", WX - gp, WY - gp, WOLF["w"] + 2 * gp, WOLF["h"] + 2 * gp,
@@ -1405,7 +1550,10 @@ def wolf(live: bool) -> E:
         return img("wolf_grin", "wolf_grin", WX + GRIN["x"], WY + GRIN["y"], GRIN["w"], GRIN["h"], extra=ambient(0))
 
     def open_eyes():
-        return eyes("open", live, animated=True)
+        tp = A["eyes_tap_pad"]
+        return condition([("react", f"({REACT}) && {BATTERY_OK}", eyes("open", live, animated=True))],
+                         default=img("quiet_eyes", "eyes_tap_open", EX - tp, EY - tp,
+                                     EYES["w"] + 2 * tp, EYES["h"] + 2 * tp, tint=EYE))
 
     def shown(name, on: bool, *parts):
         # настройка в выражении Transform — конструкция, проверенная на часах (так же
@@ -1444,15 +1592,49 @@ def wolf(live: bool) -> E:
     snow_cap = condition([("snow", f"{SNOWING} || {NEW_YEAR}",
                            img("wolf_snow", "wolf_snow", WX + sn["x"], WY + sn["y"], sn["w"], sn["h"],
                                extra=ambient(0, 0.8)))])
-    hood = group("hood", 0, 0, SIZE, SIZE, rim_glow, body, rim, snow_cap, howl)
+    hood = group("hood", 0, 0, SIZE, SIZE, rim_glow, body, rim, snow_cap,
+                 condition([("howl", f"({REACT}) && {BATTERY_OK}", howl)]))
     # дыхание (живой режим): волк приподнимается на пиксели раз в 4 секунды
     breath = pulse("y", "([SECOND] % 4 >= 2) ? -4 : 0", 0, 1.8) if live else None
     return group("wolf", 0, 0, SIZE, SIZE, breath, hood, moods)
 
 
+def profile(pose: str) -> E:
+    """Шаг одноразовый. Покой и кадры шага используют одну область, без постоянного таймера."""
+    def still_pose(key):
+        return img(f"pose_{key}", f"shadowcoat_{key}", 0, 0, 108, 120)
+
+    if pose == "walk":
+        walk = E("PartAnimatedImage", name="stride", x=0, y=0, width=108, height=120)[
+            E("AnimationController", play="ON_VISIBLE TAP", beforePlaying="FIRST_FRAME",
+              afterPlaying="FIRST_FRAME", repeat=False, loopCount=1),
+            E("SequenceImages", loopCount=1, frameRate=8)[
+                [E("Image", resource=f"shadowcoat_{key}") for key in
+                 ("stand", "walk0", "walk1", "walk2", "walk3", "walk0", "walk1", "walk2", "walk3", "stand")]]]
+        content = condition([("stride", f"({REACT}) && {BATTERY_OK}", walk)], default=still_pose("stand"))
+    else:
+        content = still_pose(pose)
+    return group(f"profile_{pose}", C - 54, 267 if pose != "rest" else 249, 108, 120, ambient(0), content)
+
+
+def motion(make) -> E:
+    # Внутри ListOption нельзя вкладывать ещё один переключатель. Ветка с [SECOND]
+    # исключается целиком, когда Live выключен или сработало ограничение заряда.
+    return condition([("motion", LIVE, make(True))], default=make(False))
+
+
 def wolf_block() -> E:
-    return condition([("shadow", SHADOW, group("seated", 0, 0, SIZE, SIZE, live_pair(seated)))],
-                     default=group("original", 0, 0, SIZE, SIZE, live_pair(wolf), howl_block()))
+    adaptive = condition([
+        ("rest", f"({NIGHT}) || [BATTERY_CHARGING_STATUS] || {LOWBAT}", profile("rest")),
+        ("goal", f"({MOODS_ON}) && [STEP_PERCENT] >= 100", profile("walk")),
+    ], default=motion(seated))
+    return list_cfg("shadow", {
+        "TRUE": motion(seated),
+        "FALSE": group("original", 0, 0, SIZE, SIZE, motion(wolf),
+                       condition([("rings", f"({REACT}) && {BATTERY_OK}", howl_block())])),
+        "stand": profile("stand"), "walk": profile("walk"), "rest": profile("rest"),
+        "auto": adaptive, "off": nothing("no_wolf"),
+    })
 
 
 def howl_block() -> list:
@@ -1500,7 +1682,8 @@ def night_mode() -> list:
                                      EYES["h"] + 2 * gp, tint=EYE, alpha=175,
                                      extra=[tf("alpha", f"({NIGHT_ON}) ? 175 : 0"), ambient(0, 0.3)])))])
 
-    return [veil, condition([("hood", f"!({SHADOW})", group("boost", 0, 0, SIZE, SIZE, live_pair(boost)))])]
+    return [veil, list_cfg("shadow", {p: motion(boost) if p == "FALSE" else nothing(f"no_boost_{p.lower()}")
+                                      for p in POSES})]
 
 
 # ── вид AOD ──────────────────────────────────────────────────────────────
@@ -1515,12 +1698,15 @@ def aod_mode() -> E:
         return black(name, x, y, w, h, alpha=0, extra=ambient(alpha, 0.5))
 
     dy, dh = L["date"][0], L["date"][1]
+    def time_only():
+        return [cover("aod_no_date", C - 100, dy - 2, 200, dh + 4, 255),
+                cover("aod_no_wolf", 0, WY - 12, SIZE, SIZE - WY + 12, 255)]
+
     return list_cfg("aod", {
         "scan": nothing("aod_scan"),
         "dim": cover("aod_dim", 0, 0, SIZE, SIZE, 96),
-        "time": group("aod_time", 0, 0, SIZE, SIZE,
-                      cover("aod_no_date", C - 100, dy - 2, 200, dh + 4, 255),
-                      cover("aod_no_wolf", 0, WY - 12, SIZE, SIZE - WY + 12, 255)),
+        "time": group("aod_time", 0, 0, SIZE, SIZE, time_only()),
+        "eco": group("aod_eco", 0, 0, SIZE, SIZE, time_only(), cover("aod_veil", 0, 0, SIZE, SIZE, 120)),
     })
 
 
@@ -1543,7 +1729,8 @@ def scene() -> E:
         seconds_ring(),
         date_block(),
         time_block(),
-        group("alarm_area", 83, 103, 272, 102, E("Launch", target="ALARM")),
+        condition([("side", PANEL_ON, group("alarm_area", 82, 102, 274, 103, E("Launch", target="ALARM")))],
+                  default=group("alarm_wide", 44, 102, 350, 103, E("Launch", target="ALARM"))),
         condition([("panel", PANEL_ON, instruments())]),
         weather_strip(),
         top_arc_slot(),

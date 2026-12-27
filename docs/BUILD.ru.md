@@ -7,7 +7,7 @@
 ## Требования
 
 - Python 3.12 и `pip install -r requirements.txt` (Pillow 12.3.0, fontTools 4.66.1, ruff 0.16.2). Версии зафиксированы: от Pillow и fontTools зависят байты растра и шрифтов.
-- JDK 17 и Android SDK 36 для Gradle.
+- JDK 17 и Android SDK 37.0 для Gradle.
 - Путь к SDK можно указать в локальном `local.properties`.
 
 В примерах для Windows стоит `python -X utf8`. В Linux и macOS запускайте `python3`.
@@ -28,7 +28,7 @@ python -X utf8 tools/measure.py --check            # бюджет батареи
 
 В Linux и macOS вызывайте `./gradlew`. Если кэш зависимостей уже заполнен, добавьте `--offline`.
 
-В CYBER с Shadowcoat проверка `check_refs.py` находит 94 картинки, 3 шрифта, 97 строк, 8 слотов, 19 настроек и 11 пресетов. Для офлайн-проверки слоёв волка, касаний, источников данных и режимов питания запустите `python -B tools/cyber_check.py`.
+В CYBER с Shadowcoat проверка `check_refs.py` находит 111 картинок, 3 шрифта, 130 строк, 8 слотов, 19 настроек и 20 пресетов. Для офлайн-проверки слоёв волка, касаний, источников данных и режимов питания запустите `python -B tools/cyber_check.py`.
 
 ### Пакеты и подпись
 
@@ -41,12 +41,12 @@ python -X utf8 tools/measure.py --check            # бюджет батареи
 
 - `make_assets.py` рисует растр и шрифты: спрайты волка, иконки, Луну, слои погоды, кольца, кадры глитча, эффекты и ленту роллера. Пишет в `watchface/src/main/res/drawable` и `font`, а размеры и смещения — в `tools/assets.json`. Всё, что красит тема, нарисовано белым с яркостью в альфа-канале, поэтому `tintColor` даёт ровно цвет темы. Разреженное нарисовано не растром: риски у безеля и точечная сетка — линии WFF, звёзды — спрайты в 1–3 px, сканлайны — колонка в 1 px. Шрифты — срезы Tektur (OFL), только нужные глифы.
 - `gen_watchface.py` хранит раскладку и логику, пишет `watchface.xml` и строки (`values/` — английский, `values-ru/` — русский). С `--check` ничего не пишет и завершается с кодом 1, если файлы в git отличаются от выхода генератора. `wffxml.py` — его построитель XML.
-- `preview.py` — небольшой рендерер того подмножества WFF, которое использует циферблат. Делает PNG без часов. Анимации рисуются одним кадром, дуговой текст — приближение. `--flavor-icons` рисует десять иконок пресетов в `drawable/flavor_<id>.png`. Путь внутри `res` даёт палитровый PNG для пакета.
+- `preview.py` — небольшой рендерер того подмножества WFF, которое использует циферблат. Делает PNG без часов. Анимации рисуются одним кадром, дуговой текст — приближение. `--flavor-icons` рисует двадцать иконок пресетов в `drawable/flavor_<id>.png`. Путь внутри `res` даёт палитровый PNG для пакета.
 - `check_refs.py` проверяет то, чего не видит XSD: отсутствующие и лишние картинки, шрифты и строки, строку, которой нет в одном из языков, пределы по слотам и вариантам, вложенные настройки, `[CONFIGURATION.x] == "значение"` с несуществующим значением и выпущенные id (см. правила ниже).
 - `measure.py` оценивает «вес» циферблата без часов и держит бюджет. См. [BATTERY.ru.md](BATTERY.ru.md).
 - `docs_images.py` рисует картинки в `docs/img` рендерером `preview.py` на выдуманных данных: hero, gallery, themes, modes, flavors, preview, aod и tap-zones. Каждый файл не больше 350 КБ.
 - `prepublish.py` проверяет дерево перед публикацией. Требует `LICENSE`, `NOTICE`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md` и `CHANGELOG.md`. Ищет адреса частных сетей, пути домашних каталогов, текстовые блоки, EXIF и метки C2PA в PNG, а также APK и хранилища ключей в списке файлов. Если `gitleaks` есть в PATH, запускает его. `--export DIR` копирует публикуемые файлы в `DIR` и проверяет копию. Необязательный `.prepublish-denylist` (по одному регулярному выражению в строке, вне git) хранит собственные строки владельца.
-- `xsd_relax.py` и `ValidateWff.java` проверяют `watchface.xml` по официальной схеме WFF v4. См. «Проверка по схеме» ниже.
+- `ValidateWff.java` с Xerces проверяет `watchface.xml` по официальной схеме WFF v5. См. «Проверка по схеме» ниже.
 - `fsio.py` — общие помощники: запись «только если изменилось», вывод в UTF-8, кодирование PNG, поиск `adb`.
 ## Генератор волка
 
@@ -90,7 +90,7 @@ python -X utf8 tools/preview.py --src DAY=13 --src WEATHER.HOURS.2.CONDITION=7 -
 
 ## Как устроен циферблат
 
-Циферблат — один XML-файл в Watch Face Format v4. Никакой код на часах для него не выполняется. `gen_watchface.py` строит дерево в `scene()`. Порядок — порядок отрисовки, снизу вверх:
+Циферблат — один XML-файл в Watch Face Format v5. Никакой код на часах для него не выполняется. `gen_watchface.py` строит дерево в `scene()`. Порядок — порядок отрисовки, снизу вверх:
 
 1. `background()`: точечная сетка, сканлайны или чистый фон, риски у безеля.
 2. `weather_layer()`: дождь, снег, туман, звёзды и ветер за часами.
@@ -179,11 +179,10 @@ python -X utf8 tools/prepublish.py --check        # нет адресов LAN, �
 
 ### Проверка по схеме
 
-Схема — официальная XSD WFF v4 из [google/watchface](https://github.com/google/watchface), папка `third_party/wff/specification/documents/4`. Скачайте или клонируйте её сами. Официальная схема использует `xs:all` из XSD 1.1, а валидатор JDK его не читает. `xsd_relax.py` копирует схему и заменяет каждый `xs:all` на `xs:choice`. Имена элементов, атрибутов, типов и перечислений по-прежнему проверяются. Ограничения «сколько раз» и «обязательно» теряются.
+Строгая XSD 1.1 использует Xerces из validator-push-cli. Версия и SHA-256 зафиксированы в CI. Исходная схема находится в [google/watchface](https://github.com/google/watchface), `766d564fa2e3ae80c6ef3712f1323f08a1cae439`, `third_party/wff/specification/documents/5`.
 
 ```powershell
-python -X utf8 tools/xsd_relax.py <путь>/documents/4 tools/out/wff-xsd-4
-java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main/res/raw/watchface.xml
+java -cp <validator-push-cli.jar> tools/ValidateWff.java <path>/documents/5/watchface.xsd watchface/src/main/res/raw/watchface.xml
 ```
 
 ### CI
@@ -202,7 +201,7 @@ java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main
 6. `gen_watchface.py --check`.
 7. `check_refs.py`.
 8. `measure.py --check`.
-9. Схема WFF v4: загрузка `google/watchface` на зафиксированном коммите (`WFF_COMMIT`), затем `xsd_relax.py` и `ValidateWff.java`.
+9. WFF v5 - `ValidateWff.java` + Xerces (XSD 1.1).
 
 CI не пересобирает растр и шрифты: генератора волка в этом репозитории нет. `watchface.xml` он собирает по закоммиченному `tools/assets.json`.
 
@@ -210,6 +209,6 @@ CI не пересобирает растр и шрифты: генератор�
 
 ## Заметки о платформе
 
-- Циферблат рассчитан на Watch Face Format v4 и круглые экраны 438 x 438. Единственное проверенное устройство — Galaxy Watch8 Classic 46 мм (SM-L505F), One UI 8 Watch (Wear OS 6). `minSdk` равен 36. В пакете нет кода.
+- WFF v5, 438 × 438, minSdk 37. Предыдущие испытания One UI 8 относятся к WFF v4.
 - Рантайм Samsung обрезает содержимое слота усложнения по его `BoundingArc`, а `width` у неё — внешний диаметр. В коде генератора это отмечено как найденное на часах.
 - Шрифт — Tektur под SIL OFL. Текст лицензии: `tools/fonts/Tektur-OFL.txt`.

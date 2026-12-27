@@ -11,10 +11,10 @@
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
-        <!-- WFF v4: Wear OS 6 / One UI 8 Watch и новее -->
+        <!-- WFF v5: Wear OS 7 / One UI 9 Watch -->
         <property
             android:name="com.google.wear.watchface.format.version"
-            android:value="4" />
+            android:value="5" />
 
         <property
             android:name="com.google.wear.watchface.format.publisher"

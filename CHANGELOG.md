@@ -2,16 +2,23 @@
 
 Version numbers refer to the watch face.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-27
 
 ### Added
 
+- CYBER 2.1 targets WFF 5 and Wear OS 7 (API 37). It adds adaptive poses, ear and walking
+  animations, dynamic complication slots, contextual settings, 24 palettes, 20 presets
+  and a dim time-only AOD. The previous Wear OS 6 build uses WFF 4.
+- Two-tone and Horizon digits, independent weather and side gauges, adaptive rain forecasts,
+  remaining steps and unread notifications. Quiet hides the top complications.
 - CYBER has a seated Shadowcoat sprite, side gauges, weather rows, five extra complication
   slots, and an Original 2.0 preset. Offline tests and format validation passed.
   Installation and battery life still need checking on a watch.
 
 ### Fixed
 
+- Reduced memory used by animation masks and separated the hood's eye and mouth touch targets.
+  At low charge, Live decorations and one-shot reactions stop while off the charger.
 - Saver now turns off Live effects even when they were on before switching presets. Other presets
   do not turn them back on. Checked offline, not on a watch.
 

@@ -7,7 +7,7 @@ Build the NOCTURNE // CYBER face from source.
 ## Requirements
 
 - Python 3.12 and `pip install -r requirements.txt` (Pillow 12.3.0, fontTools 4.66.1, ruff 0.16.2). The versions are pinned because the bytes of the raster and the fonts depend on Pillow and fontTools.
-- JDK 17 and Android SDK 36 for Gradle.
+- JDK 17 and Android SDK 37.0 for Gradle.
 - Set the SDK path locally in `local.properties`.
 
 Windows examples use `python -X utf8`. On Linux and macOS use `python3`.
@@ -28,7 +28,7 @@ python -X utf8 tools/measure.py --check            # battery and memory budget
 
 On Linux and macOS call `./gradlew`. Add `--offline` when the dependency cache is already filled.
 
-For CYBER with Shadowcoat, `check_refs.py` reports 94 images, 3 fonts, 97 strings, 8 complication slots, 19 settings and 11 presets. Run `python -B tools/cyber_check.py` to test the sprite layers, touch targets, data sources and power modes offline.
+For CYBER with Shadowcoat, `check_refs.py` reports 111 images, 3 fonts, 130 strings, 8 complication slots, 19 settings and 20 presets. Run `python -B tools/cyber_check.py` to test the sprite layers, touch targets, data sources and power modes offline.
 
 ### Packages and signing
 
@@ -41,12 +41,12 @@ All tools are in `tools/` unless stated otherwise. All run offline except the th
 
 - `make_assets.py` draws the raster and the fonts: wolf sprites, icons, the Moon, weather layers, rings, glitch frames, effects and the roller strip. It writes `watchface/src/main/res/drawable` and `font`, and the sizes and offsets into `tools/assets.json`. Everything a theme colours is drawn white with the brightness in the alpha channel, so `tintColor` gives exactly the theme colour. Sparse things are not raster: bezel ticks and the dot grid are WFF lines, stars are 1 to 3 px sprites, scanlines are a one-pixel column. Fonts are subsets of Tektur (OFL), only the glyphs in use.
 - `gen_watchface.py` holds the layout and the logic and writes `watchface.xml` and the strings (`values/` English, `values-ru/` Russian). `--check` writes nothing and exits 1 if the files in git differ from the generator output. `wffxml.py` is its XML builder.
-- `preview.py` is a small renderer for the subset of WFF this face uses. It makes a PNG without a watch. Animations render as one frame and arc text is an approximation. `--flavor-icons` draws the ten preset icons into `drawable/flavor_<id>.png`. A path under `res` makes a palette PNG for the package.
+- `preview.py` is a small renderer for the subset of WFF this face uses. It makes a PNG without a watch. Animations render as one frame and arc text is an approximation. `--flavor-icons` draws the twenty preset icons into `drawable/flavor_<id>.png`. A path under `res` makes a palette PNG for the package.
 - `check_refs.py` checks what the XSD cannot see. Missing or unused images, fonts and strings, a string missing in one language, slot and option limits, nested configurations, `[CONFIGURATION.x] == "value"` with a value that does not exist, and the released ids (see the rules below).
 - `measure.py` estimates the cost of the face without a watch and enforces the budget. See [BATTERY.md](BATTERY.md).
 - `docs_images.py` renders the pictures in `docs/img` with `preview.py` and invented data: hero, gallery, themes, modes, flavors, preview, aod and tap-zones. Each file stays under 350 KB.
 - `prepublish.py` checks the tree before it goes public. It requires `LICENSE`, `NOTICE`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md` and `CHANGELOG.md`. It finds private-network addresses, home-directory paths, text blocks, EXIF and C2PA marks in PNG files, and APKs and keystores in the file list. It runs gitleaks when `gitleaks` is on the PATH. `--export DIR` copies the publishable files to `DIR` and checks the copy. An optional `.prepublish-denylist` (one regular expression per line, kept out of git) holds the owner's own strings.
-- `xsd_relax.py` and `ValidateWff.java` validate `watchface.xml` against the official WFF v4 schema. See "Schema validation" below.
+- `ValidateWff.java` with Xerces validates `watchface.xml` against the official WFF v5 schema. See "Schema validation" below.
 - `fsio.py` is shared helpers: write-if-changed, UTF-8 output, PNG encoding, `adb` lookup.
 ## The wolf generator
 
@@ -90,7 +90,7 @@ The final check is still a screenshot from a watch. The previews use invented da
 
 ## How the face is put together
 
-The face is one XML file in Watch Face Format v4. No code runs on the watch for it. `gen_watchface.py` builds the tree in `scene()`. The order is the drawing order, bottom to top:
+The face is one XML file in Watch Face Format v5. No code runs on the watch for it. `gen_watchface.py` builds the tree in `scene()`. The order is the drawing order, bottom to top:
 
 1. `background()`: dot grid, scanlines or clean, and the bezel ticks.
 2. `weather_layer()`: rain, snow, fog, stars and wind behind the clock.
@@ -179,11 +179,10 @@ python -X utf8 tools/prepublish.py --check        # no LAN addresses, profile pa
 
 ### Schema validation
 
-The schema is the official WFF v4 XSD from [google/watchface](https://github.com/google/watchface), folder `third_party/wff/specification/documents/4`. Download or clone it yourself. The official schema uses `xs:all` of XSD 1.1, which the JDK validator does not read. `xsd_relax.py` copies the schema and turns each `xs:all` into an `xs:choice`. Element, attribute, type and enumeration names are still checked. The counts "how many" and "required" are lost.
+Strict XSD 1.1 uses Xerces from validator-push-cli. CI pins the version and SHA-256. For the schema use [google/watchface](https://github.com/google/watchface), `766d564fa2e3ae80c6ef3712f1323f08a1cae439`, `third_party/wff/specification/documents/5`.
 
 ```powershell
-python -X utf8 tools/xsd_relax.py <path-to>/documents/4 tools/out/wff-xsd-4
-java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main/res/raw/watchface.xml
+java -cp <validator-push-cli.jar> tools/ValidateWff.java <path>/documents/5/watchface.xsd watchface/src/main/res/raw/watchface.xml
 ```
 
 ### CI
@@ -202,7 +201,7 @@ The job `check` has these steps:
 6. `gen_watchface.py --check`.
 7. `check_refs.py`.
 8. `measure.py --check`.
-9. WFF v4 schema: downloads `google/watchface` at a pinned commit (`WFF_COMMIT`), then `xsd_relax.py` and `ValidateWff.java`.
+9. WFF v5 - `ValidateWff.java` + Xerces (XSD 1.1).
 
 CI does not rebuild the raster or the fonts, because the wolf generator is not in this repository. It builds `watchface.xml` from the committed `tools/assets.json`.
 
@@ -210,6 +209,6 @@ The manual `apk` job runs `:watchface:assembleRelease`.
 
 ## Platform notes
 
-- The face targets Watch Face Format v4 on round 438 x 438 screens. The only tested device is the Galaxy Watch8 Classic 46 mm (SM-L505F), One UI 8 Watch (Wear OS 6). `minSdk` is 36. The package has no code.
+- WFF v5, 438 × 438, minSdk 37. Earlier One UI 8 tests cover WFF v4.
 - The Samsung runtime cuts the content of a complication slot at its `BoundingArc`, and the `width` of that arc is the outer diameter. The generator code notes this as found on a watch.
 - The font is Tektur under the SIL OFL. The licence text is `tools/fonts/Tektur-OFL.txt`.

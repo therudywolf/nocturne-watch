@@ -2,21 +2,22 @@
 
 **English** · [Русский](FEATURES.ru.md)
 
-## CYBER with Shadowcoat #52 · in development
+## CYBER with Shadowcoat #52 · 2.1
 
-The local build has 19 settings, 11 presets and 8 complication slots. Choose Nocturne
+Version 2.1 for Wear OS 7 (One UI 9 Watch, API 37) has 19 settings, 20 presets, 24 palettes and 8 complication slots. Choose Nocturne
 for the seated wolf or Original 2.0 for the hood and wider digits. Previous choices can
 survive an update. Select data providers in the watch face editor.
 
-- Side instruments show watch battery on the left. Choose step goal progress or chance
-  of precipitation on the right, or keep just the battery. Turning the panel off restores
-  full-width digits and the moon row. Bezel ticks and seconds are off by default.
-- The panel status row offers conditions with precipitation probability, a two-hour forecast,
-  daily low and high, or the moon row. A rain cloud indicates precipitation probability.
-  Missing weather shows a dash. The calendar fallback can be disabled. Dates support short month names.
-- Shadowcoat switches between the seated wolf and hood. Blink on tap or wake and hourly howl
-  have a dedicated switch. Moods close the eyes at low charge. Breathing requires Live.
-  Saver turns off Live, Shadowcoat reactions and seconds.
+- Switch off the side instruments for wider digits without losing the selected status row. The left gauge shows battery. The right side supports step progress, total or remaining steps, precipitation chance, UV index, unread notifications or no gauge.
+- Two-tone colours hours and minutes independently. Horizon splits the digits horizontally. Both follow the watch's time format.
+- Adaptive weather shows the first precipitation expected in the next three hours without replacing the calendar. The temperature has its own field. Other options include a two-hour forecast, daily range, moon, compact row and hidden row. A rain cloud indicates precipitation probability. Missing weather shows a dash.
+- Quiet hides the event and both badges beside the date (slots 3, 4, 5). Other layouts can show a forecast when the calendar is empty.
+- Coast pairs cobalt minutes with notifications and adaptive weather. Dusk combines wide digits, the Moon and adaptive poses. Copper shows UV and the daily range. Route shows steps remaining and a forecast. Silence pairs large digits with the resting wolf.
+- Nocturne · pose offers seated, hood, standing, short walk, resting, adaptive and no wolf.
+- Adaptive rests at night, while charging or at 15% battery and below. Otherwise, reaching the step goal with moods enabled selects a short walk. The default is seated. There is no gait sensor.
+- Reactions include ear flicks, blinking and howling. In Short walk, waking the screen or tapping the wolf triggers ten frames over 1.25 seconds. Breathing requires Live. At or below 30% off the charger, decorative reactions and Live stop. The seconds setting is independent.
+- WFF 5 hides reactions for static poses and glitch for CRT. The former shadow TRUE and FALSE values correspond to seated and hood. The setting changed from a switch to a list. Verify the selection after updating.
+- Trail, North, Den and Focus demonstrate new combinations. Options include a UV gauge, step count, compact or hidden weather and dim time-only AOD. Saver disables seconds, Live and reactions while preserving the chosen AOD style.
 
 | Slot | Position | Supported use |
 |---|---|---|

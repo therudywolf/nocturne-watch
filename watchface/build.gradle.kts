@@ -10,15 +10,15 @@ plugins {
 android {
     enableKotlin = false
     namespace = "com.therudywolf.nocturne.watchface"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.therudywolf.nocturne.watchface"
-        // WFF v4 = Wear OS 6 (One UI 8 Watch). Wear OS 7 / One UI 9 запускает его так же.
-        minSdk = 36
-        targetSdk = 36
-        versionCode = 2
-        versionName = "2.0.0"
+        // WFF v5 для Wear OS 7.
+        minSdk = 37
+        targetSdk = 37
+        versionCode = 3
+        versionName = "2.1.0"
     }
 
     buildTypes {

@@ -42,7 +42,8 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from fsio import png_bytes, utf8_stdio, write_if_changed
-from shadowcoat import layers as shadowcoat_layers
+from shadowcoat import RECTS, packed_layers as shadowcoat_layers
+from shadowcoat_poses import layers as pose_layers
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "watchface" / "src" / "main" / "res"
@@ -72,9 +73,9 @@ WOLF_S = 4            # масштаб пиксель-арта волка (це�
 ICON_S = 3            # масштаб пиксельных иконок: крупно, чтобы читалось на 1,34"
 # время: кегль и высота рамки — общие для TimeText (gen_watchface.py) и лент роллера
 TIME_SIZE, TIME_BOX_H = 132, 128
-TAP_PAD = 26          # поля у кадров моргания — зона тапа по морде
+TAP_PAD = 3           # между большими слотами, выше отдельной зоны воя
 
-MANIFEST: dict = {"size": SIZE, "wolf_scale": WOLF_S}
+MANIFEST: dict = {"size": SIZE, "shadowcoat": RECTS, "wolf_scale": WOLF_S}
 
 
 WRITTEN: set[Path] = set()      # что записал этот запуск (в манифесте — список «files»)
@@ -812,7 +813,7 @@ def main() -> int:
     make_weather()
     make_moon()
     make_icons()
-    for name, layer in shadowcoat_layers().items():
+    for name, layer in (dict(shadowcoat_layers()) | pose_layers()).items():
         save(layer, f"shadowcoat_{name}")
     make_fixtures()
     make_rings()

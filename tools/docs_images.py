@@ -91,9 +91,9 @@ def main() -> int:
     name = english(root)
 
     hero = [
-        ("default: economy mode", render()),
+        ("Nocturne · Shadowcoat", render()),
         ("live mode: neon rain", render("live=TRUE", weather=6)),
-        ("chase: Hati hunts the Moon", render("secs=chase", "theme=ice", "eyes=neon", "bg=scan")),
+        ("Coast · two-tone", render("theme=cobalt", "digits=duo", "glitch=FALSE", "gauge=alerts", "bg=clean")),
         ("always-on", render(ambient=True)),
     ]
     save(sheet(hero, 4), "hero.png")
@@ -104,15 +104,15 @@ def main() -> int:
     gallery = [
         ("Cyberpunk", render()),
         ("Synthwave", render("theme=synth", "eyes=violet")),
-        ("Ice · Hati", render("theme=ice", "eyes=neon")),
+        ("Ice · Hati", render("theme=ice", "eyes=neon", "shadow=walk", "secs=chase")),
         ("Edgerunner", render("theme=edge", "eyes=pink")),
-        ("snow: a still frame and a snow cap", render(weather=7)),
+        ("snow: a still frame and a snow cap", render("shadow=FALSE", weather=7)),
         ("live effects: neon rain", render("live=TRUE", weather=6)),
-        ("clear night: stars, dimmed screen", render("theme=moon", "eyes=ice", weather=1, night=True)),
-        ("full moon", render("theme=violet", "eyes=violet", src=("MOON_PHASE_TYPE=4",))),
-        ("charging", render(state="charging")),
+        ("clear night: resting", render("theme=moon", "shadow=auto", weather=1, night=True)),
+        ("Plum · Horizon", render("theme=plum", "digits=horizon", "strip=classic", "panel=FALSE")),
+        ("charging", render("shadow=auto", state="charging")),
         ("battery 12 %: decorations go dark", render(state="low")),
-        ("step goal reached", render(state="goal")),
+        ("step goal reached", render("shadow=auto", state="goal")),
         ("always-on: every other row lit", render(ambient=True)),
     ]
     save(sheet(gallery, 4), "gallery.png")

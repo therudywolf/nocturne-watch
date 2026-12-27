@@ -2,10 +2,11 @@
 // Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
 // Проверка watchface.xml по официальной XSD-схеме Watch Face Format.
 //
-//   java tools/ValidateWff.java <путь-к-документам-схемы>/4/watchface.xsd watchface.xml
+//   java -cp <validator-push-cli.jar> tools/ValidateWff.java <путь-к-документам-схемы>/5/watchface.xsd watchface.xml
 //
 // Схема — из github.com/google/watchface (third_party/wff/specification/
-// documents/<версия>). Это XSD 1.0, поэтому хватает валидатора из JDK.
+// documents/<версия>). Для исходной XSD 1.1 нужен Xerces. Проверка адаптированной
+// схемы встроенным валидатором JDK включается отдельно через -Dwff.relaxed=true.
 import java.io.File;
 import javax.xml.XMLConstants;
 import javax.xml.transform.stream.StreamSource;
@@ -21,7 +22,9 @@ public class ValidateWff {
       System.err.println("usage: ValidateWff <watchface.xsd> <watchface.xml>...");
       System.exit(2);
     }
-    SchemaFactory f = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+    String schemaLanguage = Boolean.getBoolean("wff.relaxed")
+        ? XMLConstants.W3C_XML_SCHEMA_NS_URI : "http://www.w3.org/XML/XMLSchema/v1.1";
+    SchemaFactory f = SchemaFactory.newInstance(schemaLanguage);
     Schema schema = f.newSchema(new File(args[0]));
     int errors = 0;
     for (int i = 1; i < args.length; i++) {

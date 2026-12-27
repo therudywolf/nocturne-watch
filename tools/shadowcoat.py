@@ -3,8 +3,8 @@
 # Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """CYBER - сидящий волк. python tools/shadowcoat.py [--check]
 
-Все слои совмещаются по (0, 0). Поверх body положить одну из масок
-eyes / blink / sleep с tintColor темы. Для воя добавить howl без тонировки.
+layers() возвращает совмещённые слои. Для часов packed_layers() обрезает
+прозрачные поля масок глаз и пасти. Координаты хранятся в assets.json.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from fsio import png_bytes, write_if_changed
 
 DRAWABLE = Path(__file__).resolve().parents[1] / "watchface/src/main/res/drawable"
 SIZE = (84, 144)
+RECTS = {"eyes": [16, 20, 52, 26], "mouth": [34, 44, 16, 18]}
 GRID = (42, 72)
 COAT = {
     "k": "090a12", "z": "171825", "d": "272938", "m": "3c4056",
@@ -163,12 +164,24 @@ def layers() -> dict[str, Image.Image]:
     return {name: im.resize(SIZE, Image.Resampling.NEAREST) for name, im in result.items()}
 
 
+def packed_layers():
+    for name, image in layers().items():
+        if name != "body":
+            x, y, w, h = RECTS["mouth" if name == "howl" else "eyes"]
+            box = (x, y, x + w, y + h)
+            left, top, right, bottom = image.getbbox()
+            if not (x <= left < right <= x + w and y <= top < bottom <= y + h):
+                raise ValueError(f"{name} outside {box}")
+            image = image.crop(box)
+        yield name, image
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare PNGs without writing")
     args = parser.parse_args()
     stale = False
-    for name, image in layers().items():
+    for name, image in packed_layers():
         path = DRAWABLE / f"shadowcoat_{name}.png"
         if path.is_file() and same_pixels(path, image):
             print("OK", path.name)

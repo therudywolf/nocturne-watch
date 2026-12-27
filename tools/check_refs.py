@@ -32,7 +32,7 @@ MODULE = ROOT / "watchface" / "src" / "main"
 RES = MODULE / "res"
 
 CONFIG_TAGS = ("ListConfiguration", "BooleanConfiguration", "ColorConfiguration")
-# пределы схемы WFF v4 (tools/out/wff-xsd-4) и Wear OS
+# Пределы WFF v5. Flavors тоже занимает одну позицию.
 MAX_CONFIGS, MAX_OPTIONS, MAX_FLAVORS, MAX_COLORS, MAX_SLOTS = 20, 100, 20, 5, 8
 # Сравнения списочных настроек в выражениях, проверенные на часах: (id настройки, значение).
 # Логические ([CONFIGURATION.glitch] == "TRUE") проверены и разрешены всегда.
@@ -66,6 +66,11 @@ def main() -> int:
     bitmap_fonts = {f.get("name") for f in root.iter("BitmapFont") if f.get("name")}
     errors: list[str] = []
     err = errors.append
+    android = "{http://schemas.android.com/apk/res/android}"
+    manifest = ET.parse(MODULE / "AndroidManifest.xml")
+    prop = manifest.find(f"application/property[@{android}name='com.google.wear.watchface.format.version']")
+    if prop is None or prop.get(android + "value") != "5":
+        err("CYBER требует Watch Face Format 5")
 
     # ── строки: английский по умолчанию (values/), русский — values-ru/ ──
     strings = string_names(RES / "values" / "strings.xml")
@@ -135,6 +140,21 @@ def main() -> int:
             err(f"{cid}: значения по умолчанию {c.get('defaultValue')!r} нет среди вариантов")
     if len(uc) > MAX_CONFIGS:
         err(f"настроек (вместе с пресетами) {len(uc)} > {MAX_CONFIGS}")
+    parents: dict[str, str] = {}
+    for cfg in uc.findall("ListConfiguration"):
+        parent = cfg.get("id")
+        for opt in cfg.findall("ListOption"):
+            for key, valid in (("childSettingIds", kinds), ("complicationSlotIds", slots)):
+                refs = opt.get(key, "").split()
+                if len(refs) != len(set(refs)) or any(s not in valid for s in refs):
+                    err(f"{parent}.{opt.get('id')}: неверные ссылки {key} {refs}")
+            for child in opt.get("childSettingIds", "").split():
+                if parents.setdefault(child, parent) != parent:
+                    err(f"{child}: несколько родительских настроек")
+    for cid in parents:
+        ancestor = parents[cid]
+        if ancestor in parents and parents[ancestor] in parents:
+            err(f"{cid}: цикл или более двух уровней вложенности WFF 5")
     colors = {c.get("id"): [len(o.get("colors", "").split()) for o in c]
               for c in configs if c.tag == "ColorConfiguration"}
     for cid, counts in colors.items():

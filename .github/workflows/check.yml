@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 10
     env:
       # схема Watch Face Format — из google/watchface на зафиксированном коммите
-      WFF_COMMIT: 84fdc8821294f17ce099db54ec2f202c5783b4c1
+      WFF_COMMIT: 766d564fa2e3ae80c6ef3712f1323f08a1cae439
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -97,12 +97,15 @@ jobs:
       - name: Бюджет батареи и памяти
         run: /tmp/venv/bin/python tools/measure.py --check
 
-      - name: Схема WFF v4
+      - name: Схема WFF v5
         run: |
           curl -sSfL "https://github.com/google/watchface/archive/${WFF_COMMIT}.tar.gz" | tar -xz -C /tmp
-          python3 tools/xsd_relax.py \
-            "/tmp/watchface-${WFF_COMMIT}/third_party/wff/specification/documents/4" tools/out/wff-xsd-4
-          java tools/ValidateWff.java tools/out/wff-xsd-4/watchface.xsd watchface/src/main/res/raw/watchface.xml
+          # Xerces из CLI Google валидирует исходные xs:all в XSD 1.1.
+          curl -fsSL "https://dl.google.com/dl/android/maven2/com/google/android/wearable/watchface/validator/validator-push-cli/1.1.0-alpha01/validator-push-cli-1.1.0-alpha01.jar" -o /tmp/wff-push.jar
+          echo "04dc20a0994df3eaebf025e107f7589c147b2ce8a2c628745e01a5c0a63fe4dd  /tmp/wff-push.jar" | sha256sum -c -
+          java -cp /tmp/wff-push.jar tools/ValidateWff.java \
+            "/tmp/watchface-${WFF_COMMIT}/third_party/wff/specification/documents/5/watchface.xsd" \
+            watchface/src/main/res/raw/watchface.xml
 
   # Ручная сборка циферблата.
   apk:
@@ -116,12 +119,12 @@ jobs:
 
       # JDK 17 и Android SDK уже стоят на образе ubuntu-24.04: отдельные действия не нужны,
       # а значит, нет сторонних действий без закреплённого хеша коммита.
-      - name: JDK 17 и Android SDK 36
+      - name: JDK 17 и Android SDK 37
         run: |
           echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
           echo "${JAVA_HOME_17_X64}/bin" >> "$GITHUB_PATH"
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
 
       - name: Сборка :watchface:assembleRelease
         run: ./gradlew --no-daemon :watchface:assembleRelease

@@ -2,6 +2,12 @@
 
 **English** · [Русский](STATUS.ru.md)
 
+## CYBER 2.1 · 2026-12-27
+
+This version targets WFF 5 on Wear OS 7 / One UI 9 Watch (API 37). It includes 20 presets, 24 palettes and 8 slots. Data providers depend on installed apps. Settings migration, editing and battery life still need device tests. See [features](FEATURES.md).
+
+## Historical 2.0 checks
+
 Updated 2026-12-09, version 2.0.0.
 
 ## What is here

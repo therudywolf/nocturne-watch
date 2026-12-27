@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Картинки для README и docs (docs/img/*.png) — тем же мини-рендерером, что preview.py.
 
     python -X utf8 tools/docs_images.py
@@ -104,15 +105,15 @@ def main() -> int:
     gallery = [
         ("Cyberpunk", render()),
         ("Synthwave", render("theme=synth", "eyes=violet")),
-        ("Ice · Hati", render("theme=ice", "eyes=neon", "shadow=walk", "secs=chase")),
+        ("Ice · Hati", render("theme=ice", "eyes=neon", "pose=walk", "secs=chase")),
         ("Edgerunner", render("theme=edge", "eyes=pink")),
-        ("snow: a still frame and a snow cap", render("shadow=FALSE", weather=7)),
+        ("snow: a still frame and a snow cap", render("pose=hood", weather=7)),
         ("live effects: neon rain", render("live=TRUE", weather=6)),
-        ("clear night: resting", render("theme=moon", "shadow=auto", weather=1, night=True)),
+        ("clear night: resting", render("theme=moon", "pose=auto", weather=1, night=True)),
         ("Plum · Horizon", render("theme=plum", "digits=horizon", "strip=classic", "panel=FALSE")),
-        ("charging", render("shadow=auto", state="charging")),
+        ("charging", render("pose=auto", state="charging")),
         ("battery 12 %: decorations go dark", render(state="low")),
-        ("step goal reached", render("shadow=auto", state="goal")),
+        ("step goal reached", render("pose=auto", state="goal")),
         ("always-on: every other row lit", render(ambient=True)),
     ]
     save(sheet(gallery, 4), "gallery.png")

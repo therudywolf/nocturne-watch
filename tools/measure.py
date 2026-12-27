@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Замеры «веса» циферблата без часов: перерисовка, свет экрана, работа на кадр, память, APK.
 
     python -X utf8 tools/measure.py [--json out.json] [--aod-png aod.png] [--check]
@@ -81,6 +82,8 @@ def text_of(el) -> str:
     extra = ""
     if el.tag == "TimeText" and "s" in (el.get("format") or ""):
         extra = " [SECOND]"                                # время с секундами идёт каждую секунду
+    elif el.tag == "Sweep":
+        extra = " [SECOND]"  # у системного Sweep частота задаётся явно, без Transform
     return " ".join(list(el.attrib.values()) + [el.text or ""]) + extra
 
 
@@ -117,6 +120,7 @@ class Probe(preview.Renderer):
         self.n = {"shapes": 0, "images": 0, "image_px": 0, "texts": 0, "arc_texts": 0,
                   "layers": 0, "masks": 0, "hidden_parts": 0}
         self.sources_used: dict[str, int] = {}
+        self.sweep_hz = 0
         self._noted: set[int] = set()
 
     def note(self, s) -> None:
@@ -165,6 +169,11 @@ class Probe(preview.Renderer):
             self.sources_used["SECOND"] = self.sources_used.get("SECOND", 0) + 1
         super().element(el, canvas, ox, oy, alpha)
 
+    def sweep(self, hand, canvas, ox, oy, alpha):
+        self.sweep_hz = int(hand.find("Sweep").get("frequency"))
+        self.sources_used["SECOND"] = self.sources_used.get("SECOND", 0) + 1
+        super().sweep(hand, canvas, ox, oy, alpha)
+
     def part_image(self, el, canvas, ox, oy, alpha, res=None):
         if alpha * self.alpha_of(el) > 0:
             self.n["images"] += 1
@@ -195,6 +204,9 @@ class Probe(preview.Renderer):
         d["exprs"] = len(self._noted)
         rates = {rate(s) for s in self.sources_used}
         d["redraw"] = "кадр" if "frame" in rates else "секунда" if "second" in rates else "минута"
+        d["sweep_hz"] = self.sweep_hz
+        if self.sweep_hz and "frame" not in rates:
+            d["redraw"] = f"Sweep {self.sweep_hz} Гц"
         d["second_refs"] = sum(n for s, n in self.sources_used.items() if rate(s))
         return d
 
@@ -363,6 +375,7 @@ def main() -> int:
 
     # ── обычный экран: работа на кадр и свет по вариантам ──
     cases = [("по умолчанию", [], None), ("секунды: риски", ["secs=ticks"], None),
+             ("плавная комета", ["secs=smooth"], None),
              ("без секунд", ["secs=off"], None), ("погоня", ["secs=chase"], None),
              ("цифры: роллер", ["digits=roller"], None), ("цифры: классика", ["digits=plain"], None),
              ("цифры: ЭЛТ", ["digits=crt"], None), ("фон: чистый", ["bg=clean"], None),

@@ -1,15 +1,12 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Растровые ассеты и шрифты циферблата NOCTURNE // CYBER.
 
     python tools/make_assets.py
 
-Волк рисуется тем же кодом, что и на ПК, на плате и на телефоне
-(nocturne-desk/art/wolf.py): это четвёртое тело того же Ноктюрна, второй
-копии пиксель-арта нет. Код волка ищется рядом с этим проектом (папка
-nocturne-desk или прежняя NocturneDesk), иначе путь — в переменной окружения
-NOCTURNE_DESK. Кода волка нет — не беда: картинки волка и их размеры лежат в git,
-скрипт оставит их как есть и пересоберёт всё остальное.
+Спрайты исходного волка и размеры лежат в репозитории. Для их явной
+регенерации можно задать папку исходников через NOCTURNE_DESK.
 
 Всё, что красится темой, рисуется БЕЛЫМ с яркостью в альфе: тогда tintColor
 в WFF даёт ровно цвет темы, как бы рантайм ни понимал тонировку (умножение
@@ -53,19 +50,7 @@ MANIFEST_FILE = ROOT / "tools" / "assets.json"
 FIXTURES = ROOT / "tools" / "fixtures"   # картинки только для превью, в пакет не входят
 
 
-def _nocturne_desk() -> Path:
-    """Папка с кодом волка: NOCTURNE_DESK, иначе сосед этого проекта — nocturne-desk
-    (имя репозитория) или NocturneDesk (прежнее имя папки)."""
-    env = os.environ.get("NOCTURNE_DESK")
-    if env:
-        return Path(env)
-    for name in ("nocturne-desk", "NocturneDesk"):
-        if (ROOT.parent / name / "art" / "wolf.py").exists():
-            return ROOT.parent / name
-    return ROOT.parent / "nocturne-desk"
-
-
-NOCTURNE = _nocturne_desk()
+NOCTURNE = Path(os.environ["NOCTURNE_DESK"]) if os.environ.get("NOCTURNE_DESK") else None
 
 SIZE = 438            # холст = физическое разрешение Watch8 Classic 46 мм: пиксель в пиксель
 C = SIZE / 2
@@ -181,6 +166,17 @@ def make_fonts() -> None:
         inst.save(buf)
         write_if_changed(FONT / f"{name}.ttf", buf.getvalue())
         WRITTEN.add(FONT / f"{name}.ttf")
+    # Оригинальные статические начертания без изменений. Лицензии кладём в APK.
+    include_style_fonts()
+
+
+def include_style_fonts():
+    for family, source in (("sharetechmono", "ShareTechMono-Regular.ttf"), ("rajdhani", "Rajdhani-Bold.ttf")):
+        folder = ROOT / "tools" / "fonts" / family
+        dest = FONT / f"{family}.ttf"
+        write_if_changed(dest, (folder / source).read_bytes())
+        WRITTEN.add(dest)
+        write_if_changed(RES / "raw" / f"license_{family}.txt", (folder / "OFL.txt").read_bytes())
 
 
 # ── Ноктюрн ─────────────────────────────────────────────────────────────
@@ -191,16 +187,14 @@ def keep_wolf(old: dict) -> None:
     listed = {RES / f for f in old.get("files", []) if Path(f).stem.startswith(WOLF_PREFIXES)}
     missing = [k for k in WOLF_KEYS if k not in old] + sorted(p.name for p in listed - files)
     if missing or not files:
-        sys.exit(f"Нет кода волка ({NOCTURNE / 'art' / 'wolf.py'}) и нет готовых картинок волка "
-                 f"({', '.join(missing) or 'drawable/wolf_*.png'}): положи nocturne-desk рядом с проектом "
-                 "или укажи путь в переменной окружения NOCTURNE_DESK.")
+        sys.exit("Отсутствуют исходные спрайты или описание их размеров. Проверьте ресурсы репозитория.")
     WRITTEN.update(listed or files)
-    print(f"кода волка нет ({NOCTURNE / 'art' / 'wolf.py'}): картинки волка оставлены как есть")
+    print("Сохранены готовые спрайты волка")
 
 
 def make_wolf() -> None:
     sys.path.insert(0, str(NOCTURNE))
-    from art import wolf  # noqa: E402  (код волка из nocturne-desk)
+    from art import wolf  # noqa: E402
 
     # «Пустые» глаза — база без глаз: глаза лежат отдельным слоем со свечением
     wolf.HOOD_EYES["none"] = (".................", ".................")
@@ -572,10 +566,33 @@ def make_fixtures() -> None:
 
 # ── кольца и фон ────────────────────────────────────────────────────────
 
+def motion_assets() -> dict[str, Image.Image]:
+    """Заранее рассчитанные маски для точечной сетки и секундной кометы."""
+    # 13 интервалов в плитке. Швы совпадают с шагом сетки в 12 пикселей.
+    grid = Image.new("L", (156, 156))
+    for y in range(3, 156, 12):
+        for x in range(3, 156, 12):
+            grid.paste(255, (x, y, x + 2, y + 1))
+
+    # Прозрачная область под хвостом приходится на центр поворота SecondHand.
+    # Прямоугольник 100×219 вместо полного холста 438×438.
+    k = 4
+    sprite = Image.new("L", (100 * k, 219 * k))
+    brush = ImageDraw.Draw(sprite)
+    for j in range(361):
+        a = math.radians(-25 * (1 - j / 360))
+        x, y = (96 + 213 * math.sin(a)) * k, (219 - 213 * math.cos(a)) * k
+        radius = (0.6 + j / 190) * k
+        brush.ellipse((x - radius, y - radius, x + radius, y + radius), fill=round(255 * (j / 360) ** 1.6))
+    brush.rounded_rectangle((94.5 * k, 4 * k, 97.5 * k, 23 * k), radius=k * 1.5, fill=255)
+    return {"bg_dots": white_alpha(grid),
+            "sec_sweep": white_alpha(sprite.resize((100, 219), Image.Resampling.LANCZOS))}
+
+
 def make_rings() -> None:
-    """Фоны и подсвет. Риски у безеля (60 штук) и точечная сетка — не растр, а линии
-    WFF (gen_watchface.py): растр на весь экран — 749 КБ памяти ради нескольких
-    тысяч светящихся пикселей."""
+    """Маленькие текстуры для сетки, секунд и подсветки. Риски рисует WFF."""
+    for name, im in motion_assets().items():
+        save(im, name)
     # Сканлайны (тонируются, по умолчанию очень тихо): каждая третья строка. Все
     # столбцы одинаковы, поэтому хватает колонки в 1 px — PartImage растянет её на ширину.
     scan = Image.new("L", (1, SIZE), 0)
@@ -592,7 +609,8 @@ def make_rings() -> None:
             dx, dy = (x - w / 2) / (w / 2), (y - h * 0.62) / (h * 0.62)
             r = math.sqrt(dx * dx + dy * dy)
             gp[x, y] = int(255 * max(0.0, 1 - r) ** 2.2)
-    save(half(white_alpha(gl)), "glow_radial")
+    # Мягкий ореол теперь используется только вокруг маленькой Луны.
+    save(shrink(white_alpha(gl), 4, 4), "glow_radial")
     MANIFEST["glow_radial"] = {"w": w, "h": h}
 
 
@@ -629,6 +647,34 @@ def _wrapped(d: ImageDraw.ImageDraw, k: int, w: int, h: int, fn) -> None:
     for ox in (-w, 0, w):
         for oy in (-h, 0, h):
             fn(d, ox * k, oy * k)
+
+
+def star_tiles(points):
+    """Группируем близкие звёзды с минимальной площадью пустого фона."""
+    def bounds(block):
+        return (min(x - c for x, y, v, c in block), min(y - c for x, y, v, c in block),
+                max(x + c for x, y, v, c in block) + 1, max(y + c for x, y, v, c in block) + 1)
+
+    def area(block):
+        x, y, right, bottom = bounds(block)
+        return (right - x) * (bottom - y)
+
+    blocks = [[p] for p in points]
+    while len(blocks) > 15:
+        costs = [area(b) for b in blocks]
+        _, i, j = min((area(a + b) - costs[i] - costs[j], i, j)
+                      for i, a in enumerate(blocks) for j, b in enumerate(blocks) if i < j)
+        blocks[i].extend(blocks.pop(j))
+    for block in blocks:
+        x0, y0, x1, y1 = bounds(block)
+        mask = Image.new("L", (x1 - x0, y1 - y0))
+        for x, y, v, cross in block:
+            x, y = x - x0, y - y0
+            mask.putpixel((x, y), v)
+            if cross:
+                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    mask.putpixel((x + dx, y + dy), v // 3)
+        yield x0, y0, white_alpha(mask)
 
 
 def make_fx() -> None:
@@ -682,10 +728,7 @@ def make_fx() -> None:
     tile(fog, 16, blur=7, name="fx_fog", sx=2, sy=2)
     tile(wind, 20, name="fx_wind", sx=4)
 
-    # звёзды ясной ночью: два слоя мерцают попеременно. Звезда — не пиксели на
-    # экранной картинке (749 КБ на слой), а спрайт в 1 или 3 px: точка и крестик
-    # (центр 255, лучи 255/3), яркость звезды задаёт alpha у PartImage. Положения и
-    # яркости — те же, что давал бы генератор случайных чисел при растровых слоях.
+    # Две группы мерцают по очереди. Сохраняем исходные координаты и яркости.
     stars: dict[str, list] = {}
     for name in ("a", "b"):
         pts = []
@@ -696,7 +739,16 @@ def make_fx() -> None:
                     break
             v = rnd.choice([110, 160, 220, 255])
             pts.append([x, y, v, 1 if v >= 220 else 0])           # яркие (≥220) — крестиком
-        stars[name] = pts
+        stars[name] = []
+        for i, (x, y, im) in enumerate(star_tiles(pts)):
+            if im.size in ((1, 1), (3, 3)):
+                resource = "star_dot" if im.width == 1 else "star_cross"
+                alpha = im.getchannel("A").getextrema()[1]
+            else:
+                resource = f"sky_{name}_{i:02d}"
+                save(im, resource)
+                alpha = 255
+            stars[name].append([x, y, im.width, im.height, resource, alpha])
     dot = Pix(1, 1)
     dot.set(0, 0, 255)
     save(dot.image(1), "star_dot")
@@ -713,7 +765,7 @@ def make_fx() -> None:
         for x in range(w):
             dx, dy = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
             gp[x, y] = int(255 * max(0.0, 1 - math.sqrt(dx * dx + dy * dy)) ** 1.8)
-    save(half(white_alpha(gl)), "glow_wide")
+    save(shrink(white_alpha(gl), 4, 4), "glow_wide")
     MANIFEST["glow_wide"] = {"w": w, "h": h}
 
     # сканлайны внутри цифр: чёрные полосы по 2 строки через 4 (не тонируются).
@@ -791,7 +843,8 @@ def make_roller() -> None:
 
     digits = [str(d) for d in range(10)]
     save(styled(strip(digits, cell_w), False), "roll_core")
-    save(styled(strip(digits, cell_w), True), "roll_hi")
+    # У блика оставляем все строки ЭЛТ. Контур задаёт полноразмерный roll_core.
+    save(shrink(styled(strip(digits, cell_w), True), 2), "roll_hi")
     save(styled(strip([":"], colon_w), False), "roll_colon")
     save(styled(strip([":"], colon_w), True), "roll_colon_hi")
     MANIFEST["roller"] = {"cell_w": cell_w, "cell_h": cell_h, "colon_w": colon_w}
@@ -801,7 +854,7 @@ def make_roller() -> None:
 def main() -> int:
     utf8_stdio()
     old = json.loads(MANIFEST_FILE.read_text(encoding="utf-8")) if MANIFEST_FILE.is_file() else {}
-    have_wolf = (NOCTURNE / "art" / "wolf.py").is_file()
+    have_wolf = NOCTURNE is not None and (NOCTURNE / "art" / "wolf.py").is_file()
     if not have_wolf:
         keep_wolf(old)              # до первой записи: нечего оставлять — выходим, ничего не тронув
     make_fonts()

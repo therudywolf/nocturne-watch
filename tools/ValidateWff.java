@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+// Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 // Проверка watchface.xml по официальной XSD-схеме Watch Face Format.
 //
 //   java -cp <validator-push-cli.jar> tools/ValidateWff.java <путь-к-документам-схемы>/5/watchface.xsd watchface.xml

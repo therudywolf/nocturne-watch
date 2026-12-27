@@ -19,7 +19,13 @@
       "sakura",
       "sunset",
       "okabe",
-      "hicon"
+      "hicon",
+      "glacier",
+      "infra",
+      "aurora",
+      "cobalt",
+      "plum",
+      "copper"
     ],
     "eyes": [
       "blood",
@@ -51,7 +57,16 @@
       "roller",
       "plain",
       "crt",
-      "solid"
+      "solid",
+      "duo",
+      "horizon",
+      "signal",
+      "ultra",
+      "terminal",
+      "shadowtype",
+      "midnight",
+      "sport",
+      "essential"
     ],
     "ring": [
       "ticks",
@@ -66,7 +81,8 @@
     "aod": [
       "scan",
       "dim",
-      "time"
+      "time",
+      "eco"
     ],
     "live": [
       "TRUE",
@@ -99,13 +115,21 @@
     "gauge": [
       "steps",
       "rain",
-      "off"
+      "off",
+      "count",
+      "uv",
+      "left",
+      "alerts"
     ],
     "strip": [
       "now",
       "hours",
       "range",
-      "classic"
+      "classic",
+      "compact",
+      "hidden",
+      "calm",
+      "auto"
     ],
     "reactions": [
       "TRUE",
@@ -127,7 +151,16 @@
     "eclipse",
     "fenrir",
     "saver",
-    "classic"
+    "classic",
+    "trail",
+    "north",
+    "den",
+    "focus",
+    "coast",
+    "dusk",
+    "forge",
+    "silence",
+    "route"
   ],
   "slots": [
     "1",
@@ -138,5 +171,34 @@
     "6",
     "7",
     "8"
-  ]
+  ],
+  "retired": {
+    "shadow": {
+      "types": [
+        "BooleanConfiguration",
+        "ListConfiguration"
+      ],
+      "replacement": "pose"
+    }
+  },
+  "types": {
+    "theme": "ColorConfiguration",
+    "eyes": "ColorConfiguration",
+    "bg": "ListConfiguration",
+    "secs": "ListConfiguration",
+    "digits": "ListConfiguration",
+    "ring": "ListConfiguration",
+    "datefmt": "ListConfiguration",
+    "aod": "ListConfiguration",
+    "live": "BooleanConfiguration",
+    "wxbg": "BooleanConfiguration",
+    "glitch": "BooleanConfiguration",
+    "moods": "BooleanConfiguration",
+    "night": "BooleanConfiguration",
+    "panel": "BooleanConfiguration",
+    "gauge": "ListConfiguration",
+    "strip": "ListConfiguration",
+    "reactions": "BooleanConfiguration",
+    "fallback": "BooleanConfiguration"
+  }
 }

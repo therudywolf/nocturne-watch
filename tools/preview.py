@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Превью watchface.xml без часов: мини-рендерер того подмножества WFF,
 которым пользуется этот циферблат.
 
@@ -261,8 +262,8 @@ def num(v):
 
 def call(fn, a):
     f = {"clamp": lambda x, lo, hi: max(lo, min(hi, x)), "round": round, "floor": math.floor,
-         "ceil": math.ceil, "abs": abs, "sin": lambda x: math.sin(math.radians(x)),
-         "cos": lambda x: math.cos(math.radians(x)), "sqrt": math.sqrt, "pow": pow,
+         "ceil": math.ceil, "abs": abs, "sin": math.sin, "cos": math.cos,
+         "rad": math.radians, "deg": math.degrees, "sqrt": math.sqrt, "pow": pow,
          "fract": lambda x: x - math.floor(x)}
     return f[fn](*a)
 
@@ -386,6 +387,9 @@ class Renderer:
         key = (family, size)
         if key not in self.font_cache:
             p = RES / "font" / f"{family}.ttf"
+            if not p.exists() and family in {"rajdhani", "sharetechmono"}:
+                p = ROOT / "tools/fonts" / family / (
+                    "Rajdhani-Bold.ttf" if family == "rajdhani" else "ShareTechMono-Regular.ttf")
             if not p.exists():
                 p = RES / "font" / "tektur_semibold.ttf"   # SYNC_TO_DEVICE ≈ системный
             self.font_cache[key] = ImageFont.truetype(str(p), int(round(size * K)))
@@ -478,6 +482,7 @@ class Renderer:
                 return
             gx, gy = float(el.get("x", 0)), float(el.get("y", 0))
             sx = float(el.get("scaleX", 1))
+            sy = float(el.get("scaleY", 1))
             for t in el.findall("Transform"):          # сдвиг группы (дыхание, прокрутка погоды)
                 if t.get("target") == "x":
                     gx = num(self.ev(t.get("value")))
@@ -491,13 +496,19 @@ class Renderer:
                 self.taps.append((round(pivot + (x - pivot) * sx), y, round(int(el.get("width")) * sx),
                                   int(el.get("height")),
                                   el.find("Launch").get("target"), "rect"))
-            if sx == 1:
+            if sx == 1 and sy == 1:
                 self.children(el, canvas, x, y, a)
             else:
                 layer = Image.new("RGBA", canvas.size)
+                tap_start = len(self.taps)
                 self.children(el, layer, x, y, a)
-                layer = layer.resize((round(layer.width * sx), layer.height), Image.Resampling.BILINEAR)
-                canvas.alpha_composite(layer, (round(pivot * K * (1 - sx)), 0))
+                py = y + int(el.get("height")) * float(el.get("pivotY", 0.5))
+                for i in range(tap_start, len(self.taps)):
+                    tx, ty, tw, th, *meta = self.taps[i]
+                    self.taps[i] = (round(pivot+(tx-pivot)*sx), round(py+(ty-py)*sy),
+                                    round(tw*sx), round(th*sy), *meta)
+                layer = layer.resize((round(layer.width * sx), round(layer.height * sy)), Image.Resampling.BILINEAR)
+                canvas.alpha_composite(layer, (round(pivot * K * (1 - sx)), round(py * K * (1 - sy))))
         elif tag == "Condition":
             for cmp_ in el.findall("Compare"):
                 name = cmp_.get("expression")
@@ -539,6 +550,11 @@ class Renderer:
             self.part_text(el, canvas, ox, oy, alpha)
         elif tag == "PartDraw":
             self.part_draw(el, canvas, ox, oy, alpha)
+        elif tag == "AnalogClock":
+            a = alpha * self.alpha_of(el)
+            if a > 0:
+                for hand in el.findall("SecondHand"):
+                    self.sweep(hand, canvas, ox + int(el.get("x")), oy + int(el.get("y")), a)
         elif tag == "DigitalClock":
             x, y = ox + int(el.get("x")), oy + int(el.get("y"))
             a = alpha * self.alpha_of(el)
@@ -546,6 +562,16 @@ class Renderer:
                 self.time_text(tt, canvas, x, y, a)
         elif tag == "ComplicationSlot":
             self.complication(el, canvas, ox, oy, alpha)
+
+    def sweep(self, hand, canvas, ox, oy, alpha):
+        x, y, w, h = self.part_box(hand, ox, oy)
+        pivot = ((x + w * float(hand.get("pivotX"))) * K, (y + h * float(hand.get("pivotY"))) * K)
+        hz = int(hand.find("Sweep").get("frequency"))
+        seconds = self.src("SECOND") + self.src("MILLISECOND") / 1000
+        angle = math.floor(seconds * hz) * 6 / hz
+        layer = Image.new("RGBA", canvas.size)
+        self.part_image(hand, layer, ox, oy, alpha, hand.get("resource"))
+        canvas.alpha_composite(layer.rotate(-angle, resample=Image.BICUBIC, center=pivot))
 
     def part_box(self, el, ox, oy):
         px, py = float(el.get("x")), float(el.get("y"))
@@ -780,7 +806,11 @@ class Renderer:
                 x0, y0 = P(attrs["x"], attrs["y"])
                 x1, y1 = x0 + float(attrs["width"]) * K, y0 + float(attrs["height"]) * K
                 fill = self.color(fl.get("color")) if fl is not None else None
-                if sh.tag == "Ellipse":
+                if sh.tag == "RoundRectangle":
+                    d.rounded_rectangle((x0, y0, x1, y1), radius=float(attrs["cornerRadiusX"]) * K,
+                                        fill=fill, outline=self.color(st.get("color")) if st is not None else None,
+                                        width=int(float(st.get("thickness")) * K) if st is not None else 1)
+                elif sh.tag == "Ellipse":
                     lg = fl.find("LinearGradient") if fl is not None else None
                     if lg is not None:            # вертикальный градиент внутри эллипса
                         cols = [self.color(c) for c in lg.get("colors").split()]

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Крошечный построитель XML для Watch Face Format.
 
 E("PartImage", x=0, y=0, width=10, height=10)[ E("Image", resource="a") ]

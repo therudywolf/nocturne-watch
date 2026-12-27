@@ -164,8 +164,26 @@ def layers() -> dict[str, Image.Image]:
     return {name: im.resize(SIZE, Image.Resampling.NEAREST) for name, im in result.items()}
 
 
+def chest_frame(body):
+    """Верхняя точка вдоха. Смещаем пряди на один шаг сетки, без растяжения спрайта."""
+    square = body.crop((20, 60, 64, 104))
+    overlay = Image.new("RGBA", square.size)
+    for y in range(2, 42, 2):
+        half = min(18, 8 + y // 2, 28 - y // 2)
+        for x in range(22 - half, 22 + half, 2):
+            edge = min(x - 22 + half + 2, 22 + half - x, y, 44 - y)
+            shade = square.getpixel((x, y + 2))
+            if not shade[3] or shade == square.getpixel((x, y)):
+                continue
+            rgb = tuple(min(255, int(c * 1.08)) for c in shade[:3])
+            overlay.paste(rgb + (min(255, edge * 32),), (x, y, x + 2, y + 2))
+    return overlay
+
+
 def packed_layers():
     for name, image in layers().items():
+        if name == "body":
+            yield "chest", chest_frame(image)
         if name != "body":
             x, y, w, h = RECTS["mouth" if name == "howl" else "eyes"]
             box = (x, y, x + w, y + h)

@@ -2,6 +2,12 @@
 
 **English** · [Русский](BATTERY.ru.md)
 
+## CYBER 3.0
+
+With the same sample data, the offline renderer counts 46 operations instead of 74 by default and 76 instead of 158 on a clear night with the veil off. Grid and star textures use more bitmap memory. Draw counts cannot establish device frame rate, CPU usage or battery life. Device comparisons need identical settings, weather and brightness.
+
+Live precipitation still uses per-frame time. Turning off Live and seconds avoids continuous motion. Smooth comet uses the system second hand at 15 Hz when selected. The measurements below are historical.
+
 The default face has no per-frame data source and no animation that runs by itself. This page says how that is built, what it costs, and which numbers were measured on a watch and which are offline estimates. The two kinds are kept apart on purpose.
 
 ## Short version

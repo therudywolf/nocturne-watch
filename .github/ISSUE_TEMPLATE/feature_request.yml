@@ -1,23 +1,31 @@
-name: Feature request
-description: Suggest a change or an addition
+name: Feature request / Предложение
+description: Suggest a change / Предложить изменение
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples only. Omit personal data and real-watch screenshots. For vulnerabilities, follow SECURITY.md.
+
+        Используйте вымышленные примеры. Исключите личные данные и снимки реальных часов. Об уязвимостях сообщайте по SECURITY.md.
   - type: textarea
     id: idea
     attributes:
-      label: What you would like
-      description: The problem first, then the idea.
+      label: Problem and proposed change / Проблема и предлагаемое изменение
+      description: What should change and when? Что и при каких условиях должно измениться?
     validations:
       required: true
   - type: textarea
     id: battery
     attributes:
-      label: Battery impact
-      description: Would this need a per-frame data source or a running animation? Economy mode must not have either.
+      label: Battery impact / Влияние на расход батареи
+      description: |
+        Would this need per-frame updates or continuous animation? Economy mode must avoid both.
+        Нужны ли покадровые обновления или непрерывная анимация? В экономном режиме оба варианта исключены.
   - type: checkboxes
     id: terms
     attributes:
-      label: Checks
+      label: Checks / Проверки
       options:
-        - label: I looked through the existing issues and docs/FEATURES.md.
+        - label: I checked existing issues and docs/FEATURES.md. Я проверил список задач и docs/FEATURES.ru.md.
           required: true

@@ -4,7 +4,7 @@
 
 ## English
 
-Only the latest release and the latest commit on `main` get fixes.
+Only the latest release and the latest commit on `main` receive fixes. This policy covers the watch face resources, generators, validation tools, Gradle build and CI. Report issues in Wear OS or the device runtime to the platform vendor.
 
 ### Report a vulnerability
 
@@ -18,7 +18,7 @@ Keep local configuration, signing material and build outputs outside version con
 
 ## Русский
 
-Исправления выходят только для последнего выпуска и последнего коммита в `main`.
+Исправления получают последний выпуск и последний коммит в `main`. Правила распространяются на ресурсы циферблата, генераторы, инструменты проверки, сборку Gradle и CI. Об ошибках Wear OS и среды выполнения на устройстве сообщайте разработчику платформы.
 
 ### Как сообщить об уязвимости
 

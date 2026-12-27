@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+// Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 // NOCTURNE // CYBER — циферблат Watch Face Format для Galaxy Watch8 Classic.
 // Пакет без кода (hasCode=false): только watchface.xml, картинки и шрифты.
 // Ресурсы генерируются: python tools/make_assets.py && python tools/gen_watchface.py
@@ -17,8 +18,8 @@ android {
         // WFF v5 для Wear OS 7.
         minSdk = 37
         targetSdk = 37
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "3.0.0"
     }
 
     buildTypes {

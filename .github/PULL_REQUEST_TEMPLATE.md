@@ -1,16 +1,16 @@
-## What and why
+## What changed and why / Что изменилось и зачем
 
-## Checklist
+## Checklist / Проверки
 
-- [ ] Generated files come from the generators (`tools/*.py`), not edited by hand; regenerated output is committed
-- [ ] `python tools/check_refs.py` passes
-- [ ] `python tools/measure.py --check` passes (output attached if the look of the face changed)
-- [ ] No new per-frame data source or self-running animation in economy mode
-- [ ] No WFF configuration nested inside another configuration's option
-- [ ] No released configuration id or option id renamed or removed
-- [ ] Before and after `preview.png` attached if the look of the face changed
-- [ ] Anything not seen working on a real watch is listed below as unproven
-- [ ] No real-watch screenshots, secrets, hosts or addresses in the diff
-- [ ] CHANGELOG.md updated
+- [ ] Regenerated affected resources from source / Затронутые ресурсы обновлены генераторами
+- [ ] All checks in `docs/BUILD.md` pass / Пройдены все проверки из `docs/BUILD.ru.md`
+- [ ] No per-frame data or continuous animation in economy mode / В экономном режиме нет покадровых данных и непрерывных анимаций
+- [ ] No nested WFF configurations / Нет вложенных настроек WFF
+- [ ] Released IDs, types, option and preset order and slots preserved / Сохранены выпущенные ID, типы, порядок вариантов и пресетов, слоты
+- [ ] Visual changes include synthetic before and after previews and the budget summary / Для визуальных изменений приложены превью до и после на вымышленных данных и сводка по бюджету
+- [ ] Diff and attachments contain no built packages, credentials, personal data, addresses, local paths, raw logs or device screenshots / В изменениях и вложениях нет собранных пакетов, секретов, личных данных, адресов, локальных путей, сырых логов и снимков устройства
+- [ ] CHANGELOG.md updated / CHANGELOG.md обновлён
 
-## Unproven
+## Checks run and results / Выполненные проверки и результаты
+
+## Unverified on a real watch / Что не проверено на реальных часах

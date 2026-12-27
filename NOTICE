@@ -19,6 +19,10 @@ Third-party components
 - Tektur, Copyright 2023 The Tektur Project Authors (https://github.com/hyvyys/Tektur).
   The tektur_* files are subsets and static instances of tools/fonts/Tektur-VF.ttf.
   SIL Open Font License 1.1, see tools/fonts/Tektur-OFL.txt.
+- Rajdhani Bold, Copyright 2014 Indian Type Foundry. SIL Open Font License 1.1,
+  see tools/fonts/rajdhani/OFL.txt.
+- Share Tech Mono, Copyright 2012 Carrois Type Design, Ralph du Carrois. Reserved Font
+  Name 'Share'. SIL Open Font License 1.1, see tools/fonts/sharetechmono/OFL.txt.
 - Gradle Wrapper (gradle/wrapper/, gradlew, gradlew.bat) is licensed under Apache License 2.0.
 - The Watch Face Format schema (google/watchface) and the Watch Face Push validator
   (validator-push-cli) are downloaded at build or CI time. They are not part of this repository and are

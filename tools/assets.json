@@ -1,8 +1,18 @@
 {
   "size": 438,
   "shadowcoat": {
-    "eyes": [16, 20, 52, 26],
-    "mouth": [34, 44, 16, 18]
+    "eyes": [
+      16,
+      20,
+      52,
+      26
+    ],
+    "mouth": [
+      34,
+      44,
+      16,
+      18
+    ]
   },
   "wolf_scale": 4,
   "roller": {
@@ -119,510 +129,246 @@
   "stars": {
     "a": [
       [
-        55,
-        309,
-        110,
-        0
+        45,
+        306,
+        11,
+        27,
+        "sky_a_00",
+        255
       ],
       [
-        224,
-        21,
-        220,
-        1
+        177,
+        20,
+        49,
+        17,
+        "sky_a_01",
+        255
       ],
       [
-        186,
-        293,
-        220,
-        1
+        134,
+        289,
+        54,
+        12,
+        "sky_a_02",
+        255
       ],
       [
         326,
-        155,
-        160,
-        0
+        104,
+        10,
+        102,
+        "sky_a_03",
+        255
       ],
       [
-        227,
-        381,
-        255,
-        1
+        222,
+        376,
+        41,
+        32,
+        "sky_a_04",
+        255
       ],
       [
-        145,
-        119,
-        255,
-        1
+        57,
+        114,
+        178,
+        12,
+        "sky_a_05",
+        255
       ],
       [
         260,
-        274,
-        110,
-        0
-      ],
-      [
-        48,
-        331,
-        255,
-        1
-      ],
-      [
-        408,
-        143,
-        220,
-        1
-      ],
-      [
-        77,
-        207,
-        220,
-        1
+        259,
+        12,
+        16,
+        "sky_a_06",
+        255
       ],
       [
         380,
-        161,
-        160,
-        0
+        142,
+        30,
+        20,
+        "sky_a_07",
+        255
       ],
       [
-        138,
-        289,
-        160,
-        0
-      ],
-      [
-        45,
-        306,
-        160,
-        0
+        68,
+        206,
+        12,
+        58,
+        "sky_a_08",
+        255
       ],
       [
         123,
         258,
-        110,
-        0
+        1,
+        1,
+        "star_dot",
+        110
       ],
       [
-        330,
-        301,
-        255,
-        1
-      ],
-      [
-        258,
-        406,
-        255,
-        1
-      ],
-      [
-        205,
-        239,
-        110,
-        0
-      ],
-      [
-        177,
-        36,
-        110,
-        0
-      ],
-      [
-        274,
-        86,
-        110,
-        0
-      ],
-      [
-        223,
-        377,
-        255,
-        1
-      ],
-      [
-        239,
-        185,
-        160,
-        0
-      ],
-      [
-        145,
-        182,
-        160,
-        0
-      ],
-      [
-        138,
-        83,
-        255,
-        1
-      ],
-      [
-        233,
-        116,
-        255,
-        1
-      ],
-      [
-        334,
-        105,
-        220,
-        1
-      ],
-      [
-        137,
-        116,
-        220,
-        1
-      ],
-      [
-        222,
-        23,
-        220,
-        1
-      ],
-      [
-        332,
-        205,
-        160,
-        0
-      ],
-      [
-        78,
-        262,
-        255,
-        1
-      ],
-      [
-        270,
-        260,
-        255,
-        1
+        329,
+        300,
+        67,
+        9,
+        "sky_a_10",
+        255
       ],
       [
         202,
         231,
-        160,
-        0
+        4,
+        9,
+        "sky_a_11",
+        255
       ],
       [
-        162,
-        140,
-        255,
-        1
+        126,
+        77,
+        149,
+        10,
+        "sky_a_12",
+        255
       ],
       [
-        199,
-        79,
-        110,
-        0
-      ],
-      [
-        395,
-        308,
-        160,
-        0
-      ],
-      [
-        197,
-        82,
-        220,
-        1
-      ],
-      [
-        68,
-        227,
-        160,
-        0
-      ],
-      [
-        127,
-        78,
-        255,
-        1
+        145,
+        182,
+        95,
+        4,
+        "sky_a_13",
+        255
       ],
       [
         97,
-        165,
-        110,
-        0
-      ],
-      [
-        57,
-        125,
-        110,
-        0
-      ],
-      [
-        262,
-        401,
-        110,
-        0
-      ],
-      [
-        134,
-        300,
-        160,
-        0
-      ],
-      [
-        141,
-        115,
-        220,
-        1
+        139,
+        67,
+        27,
+        "sky_a_14",
+        255
       ]
     ],
     "b": [
       [
-        228,
-        367,
-        110,
-        0
-      ],
-      [
-        199,
-        174,
-        255,
-        1
-      ],
-      [
-        316,
-        379,
-        255,
-        1
-      ],
-      [
         159,
-        369,
-        160,
-        0
-      ],
-      [
-        189,
-        364,
-        220,
-        1
-      ],
-      [
-        177,
-        215,
-        110,
-        0
-      ],
-      [
-        236,
-        282,
-        160,
-        0
-      ],
-      [
-        204,
-        143,
-        160,
-        0
-      ],
-      [
-        214,
-        399,
-        110,
-        0
-      ],
-      [
-        132,
-        350,
-        220,
-        1
-      ],
-      [
-        307,
-        328,
-        220,
-        1
-      ],
-      [
-        278,
-        371,
-        220,
-        1
-      ],
-      [
-        309,
-        88,
-        110,
-        0
-      ],
-      [
-        30,
-        213,
-        220,
-        1
-      ],
-      [
-        167,
-        135,
-        220,
-        1
-      ],
-      [
-        120,
-        204,
-        110,
-        0
-      ],
-      [
-        285,
-        195,
-        220,
-        1
-      ],
-      [
-        318,
-        397,
-        110,
-        0
-      ],
-      [
-        289,
-        99,
-        110,
-        0
-      ],
-      [
-        160,
-        164,
-        110,
-        0
-      ],
-      [
-        136,
-        84,
-        220,
-        1
+        367,
+        121,
+        6,
+        "sky_b_00",
+        255
       ],
       [
         159,
         123,
-        160,
-        0
+        46,
+        53,
+        "sky_b_01",
+        255
       ],
       [
-        298,
-        326,
-        220,
-        1
+        286,
+        315,
+        35,
+        83,
+        "sky_b_02",
+        255
+      ],
+      [
+        188,
+        311,
+        3,
+        55,
+        "sky_b_03",
+        255
+      ],
+      [
+        29,
+        204,
+        149,
+        12,
+        "sky_b_04",
+        255
       ],
       [
         226,
-        294,
-        160,
-        0
+        281,
+        62,
+        14,
+        "sky_b_05",
+        255
       ],
       [
-        189,
-        311,
-        110,
-        0
+        211,
+        41,
+        4,
+        359,
+        "sky_b_06",
+        255
       ],
       [
-        287,
-        324,
-        220,
-        1
+        131,
+        348,
+        235,
+        4,
+        "sky_b_07",
+        255
+      ],
+      [
+        268,
+        88,
+        42,
+        12,
+        "sky_b_08",
+        255
       ],
       [
         284,
         56,
-        110,
-        0
+        3,
+        141,
+        "sky_b_09",
+        255
       ],
       [
-        92,
-        307,
-        255,
-        1
+        135,
+        83,
+        3,
+        3,
+        "star_cross",
+        220
       ],
       [
-        107,
-        270,
-        255,
-        1
+        91,
+        306,
+        3,
+        3,
+        "star_cross",
+        255
       ],
       [
-        35,
-        266,
-        220,
-        1
+        34,
+        265,
+        381,
+        7,
+        "sky_b_12",
+        255
       ],
       [
-        365,
-        351,
-        160,
-        0
+        81,
+        129,
+        3,
+        3,
+        "star_cross",
+        220
       ],
       [
-        269,
-        96,
-        220,
-        1
-      ],
-      [
-        82,
-        130,
-        220,
-        1
-      ],
-      [
-        212,
-        42,
-        255,
-        1
-      ],
-      [
-        320,
-        345,
-        110,
-        0
-      ],
-      [
-        316,
-        384,
-        110,
-        0
-      ],
-      [
-        174,
-        348,
-        110,
-        0
-      ],
-      [
-        318,
-        316,
-        255,
-        1
-      ],
-      [
-        413,
-        270,
-        220,
-        1
-      ],
-      [
-        287,
-        281,
-        110,
-        0
-      ],
-      [
-        40,
-        207,
-        110,
-        0
-      ],
-      [
-        369,
-        164,
-        220,
-        1
+        368,
+        163,
+        3,
+        3,
+        "star_cross",
+        220
       ]
     ]
   },
@@ -641,6 +387,7 @@
   },
   "files": [
     "drawable/aod_scan.png",
+    "drawable/bg_dots.png",
     "drawable/bg_scan.png",
     "drawable/eyes_closed.png",
     "drawable/eyes_closed_glow.png",
@@ -692,19 +439,60 @@
     "drawable/roll_colon_hi.png",
     "drawable/roll_core.png",
     "drawable/roll_hi.png",
+    "drawable/sec_sweep.png",
+    "drawable/shadowcoat_asleep.png",
     "drawable/shadowcoat_blink.png",
     "drawable/shadowcoat_body.png",
+    "drawable/shadowcoat_chest.png",
+    "drawable/shadowcoat_curl.png",
     "drawable/shadowcoat_ears1.png",
     "drawable/shadowcoat_ears2.png",
     "drawable/shadowcoat_eyes.png",
     "drawable/shadowcoat_howl.png",
+    "drawable/shadowcoat_look1.png",
+    "drawable/shadowcoat_look2.png",
     "drawable/shadowcoat_rest.png",
+    "drawable/shadowcoat_shake1.png",
+    "drawable/shadowcoat_shake2.png",
+    "drawable/shadowcoat_sing1.png",
+    "drawable/shadowcoat_sing2.png",
     "drawable/shadowcoat_sleep.png",
     "drawable/shadowcoat_stand.png",
+    "drawable/shadowcoat_stretch1.png",
+    "drawable/shadowcoat_stretch2.png",
     "drawable/shadowcoat_walk0.png",
     "drawable/shadowcoat_walk1.png",
     "drawable/shadowcoat_walk2.png",
     "drawable/shadowcoat_walk3.png",
+    "drawable/shadowcoat_walk4.png",
+    "drawable/shadowcoat_walk5.png",
+    "drawable/shadowcoat_walk6.png",
+    "drawable/shadowcoat_walk7.png",
+    "drawable/sky_a_00.png",
+    "drawable/sky_a_01.png",
+    "drawable/sky_a_02.png",
+    "drawable/sky_a_03.png",
+    "drawable/sky_a_04.png",
+    "drawable/sky_a_05.png",
+    "drawable/sky_a_06.png",
+    "drawable/sky_a_07.png",
+    "drawable/sky_a_08.png",
+    "drawable/sky_a_10.png",
+    "drawable/sky_a_11.png",
+    "drawable/sky_a_12.png",
+    "drawable/sky_a_13.png",
+    "drawable/sky_a_14.png",
+    "drawable/sky_b_00.png",
+    "drawable/sky_b_01.png",
+    "drawable/sky_b_02.png",
+    "drawable/sky_b_03.png",
+    "drawable/sky_b_04.png",
+    "drawable/sky_b_05.png",
+    "drawable/sky_b_06.png",
+    "drawable/sky_b_07.png",
+    "drawable/sky_b_08.png",
+    "drawable/sky_b_09.png",
+    "drawable/sky_b_12.png",
     "drawable/star_cross.png",
     "drawable/star_dot.png",
     "drawable/time_scan.png",
@@ -730,6 +518,8 @@
     "drawable/wx_thunder.png",
     "drawable/wx_unknown.png",
     "drawable/wx_windy.png",
+    "font/rajdhani.ttf",
+    "font/sharetechmono.ttf",
     "font/tektur_bold.ttf",
     "font/tektur_narrow_black.ttf",
     "font/tektur_semibold.ttf"

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Копия XSD-схемы WFF, понятная валидатору XSD 1.0 из JDK.
 
     python -X utf8 tools/xsd_relax.py <documents/4> tools/out/wff-xsd-4

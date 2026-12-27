@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+# Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 """Проверка того, чего не видит XSD: ссылки, настройки и ограничения рантайма.
 
     python tools/check_refs.py
@@ -55,6 +56,25 @@ def expressions(root: ET.Element):
                 yield el, key, value
         if el.tag == "Expression" and el.text:
             yield el, "text", el.text
+
+
+def check_style_compatibility(uc, released):
+    """Проверка межверсионных ограничений, которых нет в XSD."""
+    problems = []
+    owners = [c.get("id") for c in uc.findall("ListConfiguration")
+              if c.find("ListOption[@complicationSlotIds]") is not None]
+    if len(owners) > 1:
+        problems.append(f"Несколько независимых настроек слотов: {owners}")
+    kinds = {c.get("id"): c.tag for c in uc if c.tag in CONFIG_TAGS}
+    for cid, spec in released.get("retired", {}).items():
+        if cid in kinds:
+            problems.append(f"Нельзя повторно использовать {cid}: в выпущенных версиях менялся тип")
+        if kinds.get(spec["replacement"]) != "ListConfiguration":
+            problems.append(f"Нет списка замены для {cid}")
+    for cid, released_type in released.get("types", {}).items():
+        if kinds.get(cid) != released_type:
+            problems.append(f"Изменён тип {cid}: ожидался {released_type}, получен {kinds.get(cid)}")
+    return problems
 
 
 def main() -> int:
@@ -241,7 +261,10 @@ def main() -> int:
 
     # ── выпущенные идентификаторы ──
     released = json.loads((ROOT / "tools" / "released.json").read_text("utf-8"))
+    errors.extend(check_style_compatibility(uc, released))
     for cid, old in released["configurations"].items():
+        if cid in released.get("retired", {}):
+            continue
         if cid not in options:
             err(f"выпущенная настройка {cid} удалена: часы забудут выбор хозяина")
         elif options[cid][:len(old)] != old:

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Required Notice: Copyright (c) 2026 Rudy Wolf (https://github.com/therudywolf)
+// Required Notice: Original project: https://github.com/therudywolf/nocturne-watch
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
 
@@ -7,6 +8,8 @@ plugins {
     id("com.android.application") version "9.3.3" apply false
 }
 
+// Signed locally. Override the development key with Gradle properties,
+// local.properties or the NOCTURNE_KEYSTORE and NOCTURNE_KEY_* variables.
 val signingProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.isFile }?.reader(Charsets.UTF_8)?.use { load(it) }
 }

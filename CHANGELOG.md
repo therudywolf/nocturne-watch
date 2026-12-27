@@ -1,6 +1,23 @@
 # Changelog
 
-Version numbers refer to the watch face.
+## [3.0.0] - 2026-12-27
+
+### Added
+
+- Choose Classic, Ultra, Terminal, Shadow, Midnight, Sport or Essential from the
+  20 presets. They share the same watch face and complication slots. Six new digit
+  options add different typefaces and metric frames. The original 2.0 preset remains.
+- Nocturne reacts to charging, night, rain, a full moon and the daily step goal.
+  Reactions use short sequences. The watch face does not detect walking or inactivity.
+
+### Changed
+
+- Reduced redraws, limited wake effects and kept seconds and continuous motion off in
+  the seven featured presets. Updated the generator, resources and previews.
+- Preserved existing setting IDs, option order and slot IDs. Seven presets have new
+  names and values. Select CYBER Classic to apply its defaults after updating.
+- The public build produces the standalone watch face. Install it following
+  [the installation guide](docs/INSTALL.md). Hardware checks remain outstanding.
 
 ## [2.1.0] - 2026-12-27
 
@@ -26,7 +43,7 @@ Version numbers refer to the watch face.
 
 The first public version. Built and checked offline (generator, references, WFF v4 schema, battery
 budget, preview renders). A visual check was performed on one watch.
-What was not checked one by one is listed in [docs/STATUS.md](docs/STATUS.md).
+Remaining checks are listed in [docs/STATUS.md](docs/STATUS.md).
 
 ### Added
 
@@ -37,7 +54,7 @@ What was not checked one by one is listed in [docs/STATUS.md](docs/STATUS.md).
   High contrast. Eighteen in total.
 - Three eye colours: Gold, Hot pink, Ice. Nine in total.
 - Four presets: Edgerunner, Eclipse, Fenrir, Saver. Ten in total.
-- English is the default language of the face, with Russian translations.
+- English is the default language of the face. Russian is a translation.
 - `tools/measure.py --check`: a budget of ten limits (per-frame and per-second data sources outside
   live mode and the seconds ring, self-running animations in economy mode, sensors, lit area and
   estimated OLED current of the screen and of the always-on display, draw operations per frame, image

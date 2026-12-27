@@ -5,7 +5,7 @@ import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
 
 plugins {
-    id("com.android.application") version "9.3.3" apply false
+    id("com.android.application") version "9.5.3" apply false
 }
 
 // Signed locally. Override the development key with Gradle properties,

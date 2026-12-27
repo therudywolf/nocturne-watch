@@ -91,6 +91,9 @@ jobs:
       - name: Ссылки, слоты, вложенные настройки
         run: python3 tools/check_refs.py
 
+      - name: CYBER - спрайты, касания, режимы, погода и экономия
+        run: /tmp/venv/bin/python -B tools/cyber_check.py
+
       - name: Бюджет батареи и памяти
         run: /tmp/venv/bin/python tools/measure.py --check
 

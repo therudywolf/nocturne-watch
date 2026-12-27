@@ -2,6 +2,19 @@
 
 Version numbers refer to the watch face.
 
+## [Unreleased]
+
+### Added
+
+- CYBER has a seated Shadowcoat sprite, side gauges, weather rows, five extra complication
+  slots, and an Original 2.0 preset. Offline tests and format validation passed.
+  Installation and battery life still need checking on a watch.
+
+### Fixed
+
+- Saver now turns off Live effects even when they were on before switching presets. Other presets
+  do not turn them back on. Checked offline, not on a watch.
+
 ## [2.0.0] - 2026-12-09
 
 The first public version. Built and checked offline (generator, references, WFF v4 schema, battery

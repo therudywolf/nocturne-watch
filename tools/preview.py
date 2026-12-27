@@ -34,7 +34,7 @@ K = 3   # суперсэмплинг
 # ── тестовые данные ──────────────────────────────────────────────────────
 BASE_SOURCES = {
     "HOUR_0_23": 10, "HOUR_1_12": 10, "MINUTE": 8, "SECOND": 32, "IS_24_HOUR_MODE": True,
-    "DAY": 4, "DAY_Z": "04", "MONTH": 11, "MONTH_Z": "11", "YEAR": 2026,
+    "DAY": 4, "DAY_Z": "04", "MONTH": 11, "MONTH_Z": "11", "MONTH_S": "Nov", "YEAR": 2026,
     "DAY_OF_WEEK": 4, "DAY_OF_WEEK_S": "Wed", "DAY_OF_WEEK_F": "Wednesday",
     "SECOND_MILLISECOND": 35.95, "MILLISECOND": 950,  # погода живого режима: один кадр
     "BATTERY_PERCENT": 76, "BATTERY_CHARGING_STATUS": False, "BATTERY_IS_LOW": False,
@@ -43,6 +43,8 @@ BASE_SOURCES = {
     "ACCELEROMETER_ANGLE_X": 0.0, "ACCELEROMETER_ANGLE_Y": 0.0,
     "WEATHER.IS_AVAILABLE": True, "WEATHER.IS_DAY": True, "WEATHER.CONDITION": 14,
     "WEATHER.TEMPERATURE": 7, "WEATHER.CONDITION_NAME": "Partly cloudy",
+    "WEATHER.DAY_TEMPERATURE_LOW": -1, "WEATHER.DAY_TEMPERATURE_HIGH": 10,
+    "WEATHER.CHANCE_OF_PRECIPITATION": 35,
     "WEATHER.HOURS.1.IS_AVAILABLE": True, "WEATHER.HOURS.3.IS_AVAILABLE": True,
     "WEATHER.HOURS.1.TEMPERATURE": 6, "WEATHER.HOURS.2.TEMPERATURE": 5, "WEATHER.HOURS.3.TEMPERATURE": 4,
     "WEATHER.HOURS.2.IS_AVAILABLE": True,
@@ -67,7 +69,7 @@ COMPLICATIONS = {
 # погоды, событие календаря, подписи усложнений. Надписи самого циферблата от языка не зависят.
 LANGS = {
     "en": {"sources": {}, "slots": {}},
-    "ru": {"sources": {"DAY_OF_WEEK_S": "ср", "DAY_OF_WEEK_F": "среда",
+    "ru": {"sources": {"DAY_OF_WEEK_S": "ср", "DAY_OF_WEEK_F": "среда", "MONTH_S": "ноя",
                        "WEATHER.CONDITION_NAME": "Переменная облачность",
                        "WEATHER.HOURS.1.CONDITION_NAME": "Облачно", "WEATHER.HOURS.2.CONDITION_NAME": "Облачно",
                        "WEATHER.HOURS.3.CONDITION_NAME": "Облачно"},
@@ -284,9 +286,14 @@ class Renderer:
         self.size = int(self.root.get("width"))
         self.ambient = args.ambient
         self.taps = []
+        self.tap_arcs = {}
         self.font_cache = {}
         self.img_cache = {}
         self.lang = LANGS[getattr(args, "lang", None) or "en"]
+        self.complications = {
+            sid: {**data, **self.lang["slots"].get(sid, {})} if data["type"] != "EMPTY" else data.copy()
+            for sid, data in COMPLICATIONS.items()
+        }
         self.sources = dict(BASE_SOURCES)
         self.sources.update(self.lang["sources"])
         self.sources.update(STATES[args.state])
@@ -388,6 +395,20 @@ class Renderer:
             d = ImageDraw.Draw(final)
             for (x, y, w, h, label, shape) in self.taps:
                 col = (0, 255, 160, 255) if label.startswith("slot") else (255, 220, 0, 255)
+                if shape == "arc":
+                    start, end, thickness = self.tap_arcs[label]
+                    for inset in (0, thickness):
+                        d.arc((x + inset, y + inset, x + w - inset, y + h - inset),
+                              start - 90, end - 90, fill=col, width=1)
+                    for angle in (start, end):
+                        dx, dy = math.sin(math.radians(angle)), -math.cos(math.radians(angle))
+                        d.line([(x + w / 2 + dx * r, y + h / 2 + dy * r)
+                                for r in (w / 2, w / 2 - thickness)], fill=col)
+                    a = math.radians((start + end) / 2)
+                    r = w / 2 - thickness - 9
+                    d.text((x + w / 2 + r * math.sin(a), y + h / 2 - r * math.cos(a)), label,
+                           fill=col, anchor="mm")
+                    continue
                 if shape == "oval":
                     d.ellipse((x, y, x + w, y + h), outline=col, width=1)
                 else:
@@ -437,16 +458,27 @@ class Renderer:
             if a <= 0:
                 return
             gx, gy = float(el.get("x", 0)), float(el.get("y", 0))
+            sx = float(el.get("scaleX", 1))
             for t in el.findall("Transform"):          # сдвиг группы (дыхание, прокрутка погоды)
                 if t.get("target") == "x":
                     gx = num(self.ev(t.get("value")))
                 elif t.get("target") == "y":
                     gy = num(self.ev(t.get("value")))
+                elif t.get("target") == "scaleX":
+                    sx = num(self.ev(t.get("value")))
             x, y = ox + int(round(gx)), oy + int(round(gy))
+            pivot = x + int(el.get("width")) * float(el.get("pivotX", 0.5))
             if el.find("Launch") is not None:
-                self.taps.append((x, y, int(el.get("width")), int(el.get("height")),
+                self.taps.append((round(pivot + (x - pivot) * sx), y, round(int(el.get("width")) * sx),
+                                  int(el.get("height")),
                                   el.find("Launch").get("target"), "rect"))
-            self.children(el, canvas, x, y, a)
+            if sx == 1:
+                self.children(el, canvas, x, y, a)
+            else:
+                layer = Image.new("RGBA", canvas.size)
+                self.children(el, layer, x, y, a)
+                layer = layer.resize((round(layer.width * sx), layer.height), Image.Resampling.BILINEAR)
+                canvas.alpha_composite(layer, (round(pivot * K * (1 - sx)), 0))
         elif tag == "Condition":
             for cmp_ in el.findall("Compare"):
                 name = cmp_.get("expression")
@@ -628,23 +660,24 @@ class Renderer:
         cx, cy = (ox + float(tc.get("centerX"))) * K, (oy + float(tc.get("centerY"))) * K
         r = float(tc.get("width")) / 2 * K
         a0, a1 = float(tc.get("startAngle")), float(tc.get("endAngle"))
-        span = math.radians(a1 - a0) * r
+        sign = -1 if tc.get("direction") == "COUNTER_CLOCKWISE" else 1
+        span = math.radians((sign * (a1 - a0)) % 360 or 360) * r
         while font.getlength(s) > span and len(s) > 1:
             s = s[:-2] + "…"
         total = font.getlength(s)
-        start = math.radians((a0 + a1) / 2) - (total / r) / 2
+        start = math.radians(a0) + sign * (span - total) / (2 * r)
         asc, desc = font.getmetrics()
         pos = 0.0
         for ch in s:
             cw = font.getlength(ch)
-            ang = start + (pos + cw / 2) / r
+            ang = start + sign * (pos + cw / 2) / r
             pos += cw
             if ch == " ":
                 continue
             g = Image.new("RGBA", (int(cw) + 8 * K, asc + desc + 8 * K), (0, 0, 0, 0))
             ImageDraw.Draw(g).text((g.width / 2, 4 * K + asc), ch, font=font, fill=col, anchor="ms")
-            g = g.rotate(-math.degrees(ang), resample=Image.BICUBIC, expand=True)
-            rr = r - (asc - desc) * 0.15
+            g = g.rotate(-math.degrees(ang) + (180 if sign < 0 else 0), resample=Image.BICUBIC, expand=True)
+            rr = r - sign * (asc - desc) * 0.15
             px, py = cx + math.sin(ang) * rr, cy - math.cos(ang) * rr
             layer.alpha_composite(g, (int(px - g.width / 2), int(py - g.height / 2)))
 
@@ -814,20 +847,35 @@ class Renderer:
                               "oval" if bshape.tag == "BoundingOval" else "rect"))
         elif bshape is not None:
             r = float(bshape.get("width")) / 2
+            start, end = float(bshape.get("startAngle")), float(bshape.get("endAngle"))
+            if bshape.get("direction") == "COUNTER_CLOCKWISE":
+                start, end = end, start
+            self.tap_arcs[f"slot{sid}"] = start, end, float(bshape.get("thickness"))
             self.taps.append((x + float(bshape.get("centerX")) - r, y + float(bshape.get("centerY")) - r,
-                              2 * r, 2 * r, f"slot{sid}(arc)", "oval"))
+                              2 * r, 2 * r, f"slot{sid}", "arc"))
         if a <= 0:
             return
-        data = COMPLICATIONS.get(sid, {"type": "EMPTY"})
-        if data["type"] != "EMPTY":
-            data = {**data, **self.lang["slots"].get(sid, {})}
+        data = self.complications.get(sid, {"type": "EMPTY"})
         block = next((c for c in el.findall("Complication") if c.get("type") == data["type"]), None)
         if block is None:
             block = next((c for c in el.findall("Complication") if c.get("type") == "EMPTY"), None)
         if block is None:
             return
         prev, self.slot = self.slot, data
-        self.children(block, canvas, x, y, a)
+        if bshape is not None and bshape.tag == "BoundingArc":
+            # Samsung ограничивает подпись видимым сектором, в том числе при длинном тексте.
+            layer = Image.new("RGBA", canvas.size)
+            self.children(block, layer, x, y, a)
+            clip = Image.new("L", canvas.size)
+            cx = (x + float(bshape.get("centerX"))) * K
+            cy = (y + float(bshape.get("centerY"))) * K
+            radius = r * K
+            ImageDraw.Draw(clip).arc((cx - radius, cy - radius, cx + radius, cy + radius),
+                                     start - 90, end - 90, fill=255, width=round(float(bshape.get("thickness")) * K))
+            layer.putalpha(ImageChops.multiply(layer.getchannel("A"), clip))
+            canvas.alpha_composite(layer)
+        else:
+            self.children(block, canvas, x, y, a)
         self.slot = prev
 
 

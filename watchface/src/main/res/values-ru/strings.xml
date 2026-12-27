@@ -77,4 +77,24 @@
     <string name="slot_top">Дуга сверху</string>
     <string name="slot_left">Слева</string>
     <string name="slot_right">Справа</string>
+    <string name="shadow_label">Shadowcoat · сидящий волк</string>
+    <string name="panel_label">Боковые индикаторы</string>
+    <string name="gauge_label">Правая шкала</string>
+    <string name="gauge_steps">Цель по шагам</string>
+    <string name="gauge_rain">Вероятность осадков</string>
+    <string name="gauge_off">Только заряд</string>
+    <string name="strip_label">Строка состояния</string>
+    <string name="strip_now">Погода и вероятность осадков</string>
+    <string name="strip_hours">На два часа вперёд</string>
+    <string name="strip_range">Минимум и максимум за день</string>
+    <string name="strip_classic">Заряд, Луна и погода</string>
+    <string name="reactions_label">Shadowcoat · моргание и вой</string>
+    <string name="fallback_label">Прогноз при пустом календаре</string>
+    <string name="datefmt_short">Число и название месяца</string>
+    <string name="flavor_classic">Оригинал 2.0</string>
+    <string name="slot_badge_left">Слева от даты</string>
+    <string name="slot_badge_right">Справа от даты</string>
+    <string name="slot_footer">Под Ноктюрном</string>
+    <string name="slot_arc_left">Нижняя дуга слева</string>
+    <string name="slot_arc_right">Нижняя дуга справа</string>
 </resources>

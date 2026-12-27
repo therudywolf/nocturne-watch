@@ -28,7 +28,7 @@ python -X utf8 tools/measure.py --check            # battery and memory budget
 
 On Linux and macOS call `./gradlew`. Add `--offline` when the dependency cache is already filled.
 
-The generator prints `watchface.xml: 3556 lines` at the time of writing. `check_refs.py` reports 88 images, 3 fonts, 77 strings, 3 complication slots, 13 settings and 10 presets.
+For CYBER with Shadowcoat, `check_refs.py` reports 94 images, 3 fonts, 97 strings, 8 complication slots, 19 settings and 11 presets. Run `python -B tools/cyber_check.py` to test the sprite layers, touch targets, data sources and power modes offline.
 
 ### Packages and signing
 
@@ -125,7 +125,7 @@ The default is the economy tree. It has no per-frame data source and no animatio
 - The current theme colours are read as `[CONFIGURATION.theme.0]` to `.4`. The order is accent, data, text, muted, panel.
 - In the scene a setting is placed with `list_cfg(id, {option: element})` or `bool_cfg(id, element)`. A list needs an element for every option. For an empty option use `nothing(name)`: a 1 x 1 group.
 - Where two settings must influence one place, one of them is the element and the other is a condition in an expression: `[CONFIGURATION.glitch] == "TRUE"`. Comparing a list setting in an expression has not been seen working on a watch, so `check_refs.py` rejects it until the pair is added to `PROVEN_LIST_COMPARES`. Boolean comparisons are fine.
-- Presets are `FLAVORS`. A preset sets some settings in one tap. Presets do not touch live mode, the date format and the always-on style.
+- Presets are `FLAVORS`. Only Saver sets `live=FALSE`. Nocturne and Original 2.0 set the date format. No preset changes the always-on style.
 
 ### Where strings live
 
@@ -159,7 +159,7 @@ Constructs that have not been confirmed on the Samsung runtime:
 ## Add a setting
 
 1. Add the tuple of options near the top of `gen_watchface.py`, or decide that it is a switch.
-2. Add `choice(...)` or `switch(...)` to the end of the list in `user_configurations()`, before `flavors()`. There are 13 settings now; the schema limit is 20 entries in `UserConfigurations`, and the `Flavors` element with all presets counts as one entry. `check_refs.py` enforces it.
+2. The 19 settings and `Flavors` fill the 20 available entries in `UserConfigurations`. Extend existing choices in `user_configurations()` and keep released IDs and option order intact. Run `check_refs.py` to verify compatibility.
 3. Add the strings: `<id>_label` and `<id>_<option>` in both languages.
 4. Place it in the scene with `list_cfg` or `bool_cfg`, or read it in an expression. Do not put it inside another setting's option. Keep the economy tree free of per-frame and per-second sources; put motion in the live branch.
 5. If the preview does not draw the new construct, extend `preview.py`. It supports only the subset of WFF the face uses.

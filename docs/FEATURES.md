@@ -2,6 +2,36 @@
 
 **English** · [Русский](FEATURES.ru.md)
 
+## CYBER with Shadowcoat #52 · in development
+
+The local build has 19 settings, 11 presets and 8 complication slots. Choose Nocturne
+for the seated wolf or Original 2.0 for the hood and wider digits. Previous choices can
+survive an update. Select data providers in the watch face editor.
+
+- Side instruments show watch battery on the left. Choose step goal progress or chance
+  of precipitation on the right, or keep just the battery. Turning the panel off restores
+  full-width digits and the moon row. Bezel ticks and seconds are off by default.
+- The panel status row offers conditions with precipitation probability, a two-hour forecast,
+  daily low and high, or the moon row. A rain cloud indicates precipitation probability.
+  Missing weather shows a dash. The calendar fallback can be disabled. Dates support short month names.
+- Shadowcoat switches between the seated wolf and hood. Blink on tap or wake and hourly howl
+  have a dedicated switch. Moods close the eyes at low charge. Breathing requires Live.
+  Saver turns off Live, Shadowcoat reactions and seconds.
+
+| Slot | Position | Supported use |
+|---|---|---|
+| 1, 2 | Large left and right circles | Heart rate and steps by default. Energy needs a compatible provider |
+| 3, 4 | Either side of the date | Icon, image or short value such as phone battery from an app |
+| 5 | Top arc | Next event by default |
+| 6 | Below Shadowcoat | Short text |
+| 7, 8 | Lower arcs | Text such as body composition or activity when available |
+
+New slots 3, 4 and 6–8 start empty. The hood hides 6–8. Samsung Health providers and taps
+still need device testing. Run `python -B tools/cyber_check.py --out tools/out/cyber` for
+offline checks and renders. The full example shows simulated data in all eight slots.
+
+## Released version 2.0.0
+
 What the watch face "NOCTURNE // CYBER" shows, what it does when you tap it, and what you can change. Version 2.0.0, Watch Face Format v4, round 438x438 screen. All pictures are renders of `tools/preview.py` with invented data.
 
 ![Default, live rain, chase, always-on](img/hero.png)
@@ -223,7 +253,7 @@ Candle has no blue in its accent and data colours, for the night. Colour-blind s
 
 ## Presets
 
-10 presets set the look in one tap, in the face settings or in Galaxy Wearable. Default: Nocturne. A preset sets theme, eyes, background, seconds, digits, bezel ticks, weather backdrop, glitch, wolf moods and night mode. It does not touch live effects, date format and the always-on style: those are personal habits.
+10 presets set the look in one tap, in the face settings or in Galaxy Wearable. Default: Nocturne. A preset sets theme, eyes, background, seconds, digits, bezel ticks, weather backdrop, glitch, wolf moods and night mode. Date format and the always-on style stay unchanged. Saver also turns off Live effects. To restore them, turn them back on manually.
 
 ![The 10 presets](img/flavors.png)
 

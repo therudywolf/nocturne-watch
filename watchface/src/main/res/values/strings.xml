@@ -77,4 +77,24 @@
     <string name="slot_top">Top arc</string>
     <string name="slot_left">Left</string>
     <string name="slot_right">Right</string>
+    <string name="shadow_label">Shadowcoat · seated wolf</string>
+    <string name="panel_label">Side instruments</string>
+    <string name="gauge_label">Right gauge</string>
+    <string name="gauge_steps">Step goal</string>
+    <string name="gauge_rain">Chance of precipitation</string>
+    <string name="gauge_off">Battery only</string>
+    <string name="strip_label">Status row</string>
+    <string name="strip_now">Conditions and chance of rain</string>
+    <string name="strip_hours">Next two hours</string>
+    <string name="strip_range">Daily low and high</string>
+    <string name="strip_classic">Battery, moon and weather</string>
+    <string name="reactions_label">Shadowcoat · blink and howl</string>
+    <string name="fallback_label">Forecast when calendar is empty</string>
+    <string name="datefmt_short">Day and short month</string>
+    <string name="flavor_classic">Original 2.0</string>
+    <string name="slot_badge_left">Left of date</string>
+    <string name="slot_badge_right">Right of date</string>
+    <string name="slot_footer">Under Shadowcoat</string>
+    <string name="slot_arc_left">Lower left arc</string>
+    <string name="slot_arc_right">Lower right arc</string>
 </resources>

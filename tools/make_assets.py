@@ -42,6 +42,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from fsio import png_bytes, utf8_stdio, write_if_changed
+from shadowcoat import layers as shadowcoat_layers
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "watchface" / "src" / "main" / "res"
@@ -811,6 +812,8 @@ def main() -> int:
     make_weather()
     make_moon()
     make_icons()
+    for name, layer in shadowcoat_layers().items():
+        save(layer, f"shadowcoat_{name}")
     make_fixtures()
     make_rings()
     make_glitch()

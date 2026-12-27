@@ -490,6 +490,12 @@ def main() -> int:
             "scene_images_mb": round(scene_bytes / 1024 / 1024, 2),
         }
         over = [k for k, limit in BUDGET.items() if got[k] > limit]
+        # Начинать с заводских настроек недостаточно: там live уже выключен.
+        inherited = ["live=TRUE", "secs=smooth", *flavor_sets(root, "saver")]
+        for ambient in (False, True):
+            _, probe = render(ambient, sets=inherited, weather=9)
+            if probe.cfg_choice.get(LIVE) != "FALSE" or probe.summary()["second_refs"]:
+                over.append("«Эконом» после живого режима" + (" (AOD)" if ambient else ""))
         print("БЮДЖЕТ  " + "; ".join(f"{k} {got[k]} (≤ {BUDGET[k]})" for k in BUDGET))
         if unused or missing:
             over.append("лишние или недостающие картинки")

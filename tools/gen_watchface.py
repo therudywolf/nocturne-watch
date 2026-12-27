@@ -7,17 +7,10 @@
 --check ничего не пишет: код выхода 1, если файлы в watchface/src/main/res отличаются
 от того, что выдал бы генератор (так CI и pre-commit ловят правку руками).
 
-Раскладка — для круглого экрана 438×438 (Galaxy Watch8 Classic 46 мм, холст пиксель
-в пиксель), и она крупная, чтобы читалась на ходу: время 132 px — треть экрана, дата
-28 px, строка «батарея · Луна · погода» 26 px, два больших круглых усложнения
-(по умолчанию пульс и шаги из Samsung Health), ближайшее событие — дугой 21 px по
-верхнему краю, кольцо секунд у безеля.
-
-Стиль — «линии на пустоте»: тихий фон-сетка, палитры из пяти цветов (акцент, данные,
-текст, приглушённый, панель). Внизу из-за края экрана выглядывает Ноктюрн в капюшоне:
-моргает, когда поднимаешь запястье или касаешься морды, меняется от состояния хозяина
-(зарядка, батарея, цель по шагам), воет раз в час и в полнолуние. В AOD из тени горят
-глаза, дата и время — через строку, как на ЭЛТ.
+Холст Galaxy Watch8 Classic 46 мм — 438×438. Время кеглем 132 px, при включении
+боковых шкал строка сужается по горизонтали. Три исходных слота (событие, пульс,
+шаги) и пять дополнительных. По умолчанию Ноктюрн сидит анфас, деления физического
+безеля на экране не повторяются. Волк в капюшоне доступен через настройку shadow.
 
 Батарея — прежде всего. Три правила, которые проверяет tools/measure.py --check:
   * экономный режим (по умолчанию) не содержит ни одного источника «каждый кадр» и ни
@@ -106,7 +99,9 @@ BG_STYLES = ("grid", "scan", "clean")
 SEC_STYLES = ("comet", "scanner", "ticks", "pulse", "off", "smooth", "chase")
 DIGIT_STYLES = ("neon", "roller", "plain", "crt", "solid")
 RING_STYLES = ("ticks", "hours", "none")
-DATE_FORMATS = ("dm", "md")
+DATE_FORMATS = ("dm", "md", "short")
+GAUGES = ("steps", "rain", "off")
+STRIPS = ("now", "hours", "range", "classic")
 AOD_STYLES = ("scan", "dim", "time")
 # Яркость цифр в AOD (alpha из 255). С запасом под бюджет measure.py (ток AOD ≤ 3 % у любой
 # темы): длинные подписи даты и погоды добавляют горящих пикселей.
@@ -184,6 +179,27 @@ STRINGS_RU = {
     "slot_top": "Дуга сверху", "slot_left": "Слева", "slot_right": "Справа",
 }
 
+STRINGS_EN.update({
+    "shadow_label": "Shadowcoat · seated wolf", "panel_label": "Side instruments",
+    "gauge_label": "Right gauge", "gauge_steps": "Step goal", "gauge_rain": "Chance of precipitation",
+    "gauge_off": "Battery only", "strip_label": "Status row", "strip_now": "Conditions and chance of rain",
+    "strip_hours": "Next two hours", "strip_range": "Daily low and high", "strip_classic": "Battery, moon and weather",
+    "reactions_label": "Shadowcoat · blink and howl", "fallback_label": "Forecast when calendar is empty",
+    "datefmt_short": "Day and short month", "flavor_classic": "Original 2.0",
+    "slot_badge_left": "Left of date", "slot_badge_right": "Right of date",
+    "slot_footer": "Under Shadowcoat", "slot_arc_left": "Lower left arc", "slot_arc_right": "Lower right arc",
+})
+STRINGS_RU.update({
+    "shadow_label": "Shadowcoat · сидящий волк", "panel_label": "Боковые индикаторы",
+    "gauge_label": "Правая шкала", "gauge_steps": "Цель по шагам", "gauge_rain": "Вероятность осадков",
+    "gauge_off": "Только заряд", "strip_label": "Строка состояния", "strip_now": "Погода и вероятность осадков",
+    "strip_hours": "На два часа вперёд", "strip_range": "Минимум и максимум за день", "strip_classic": "Заряд, Луна и погода",
+    "reactions_label": "Shadowcoat · моргание и вой", "fallback_label": "Прогноз при пустом календаре",
+    "datefmt_short": "Число и название месяца", "flavor_classic": "Оригинал 2.0",
+    "slot_badge_left": "Слева от даты", "slot_badge_right": "Справа от даты",
+    "slot_footer": "Под Ноктюрном", "slot_arc_left": "Нижняя дуга слева", "slot_arc_right": "Нижняя дуга справа",
+})
+
 # ── раскладка ────────────────────────────────────────────────────────────
 WOLF = A["wolf"]
 # волк опущен на 3 px за нижний край: вершина капюшона не касается Луны в строке статуса
@@ -193,20 +209,17 @@ EX, EY = WX + EYES["x"], WY + EYES["y"]
 GRIN = A["grin"]
 
 L = {
-    # дуга события: строка 21 px на часах занимает r±11, риски и секунды — с r=203,
-    # поэтому r=178 (верх строки ~189): между строкой и секундами остаётся зазор
-    # (наложение секунд на текст события уже ловили на часах)
-    "arc_r": 178, "arc_span": 48, "arc_size": 21,
+    # Дуга ограничена значками по бокам даты и внешним кольцом секунд (с r=203).
+    "arc_r": 186, "arc_span": 32, "arc_size": 18,
     # дата: y, высота, кегль, x разделителя. Разделитель левее центра — «ПН | 16.11»
     # тогда стоит по центру целиком (±63 px) и не задевает концы дуги события
     "date": (64, 34, 28, C - 14),
     "time_y": 98, "time_w": 360,              # высота рамки — A["time"]["box_h"]: 98..226
     # батарея · Луна · погода: y, высота, кегль. Цифры времени кончаются на y≈210,
     # строка статуса стоит сразу под ними — и на 6 px выше вершины капюшона
-    "info": (218, 39, 26),
-    # большие круглые усложнения: центр, диаметр. Края — в круге r<200 (риски с 203),
-    # капюшон Ноктюрна (узкий сверху) проходит между ними
-    "comps": {1: (100, 316, 92), 2: (SIZE - 100, 316, 92)},
+    "info": (211, 33, 26),
+    # Под кругами оставлено место под две дополнительные нижние дуги.
+    "comps": {1: (100, 302, 98), 2: (SIZE - 100, 302, 98)},
 }
 
 
@@ -244,6 +257,8 @@ GLITCH_ON = '[CONFIGURATION.glitch] == "TRUE"'
 MOODS_ON = '[CONFIGURATION.moods] == "TRUE"'
 NIGHT_ON = '[CONFIGURATION.night] == "TRUE"'
 WXBG_ON = '[CONFIGURATION.wxbg] == "TRUE"'
+SHADOW = '[CONFIGURATION.shadow] == "TRUE"'
+PANEL_ON = '[CONFIGURATION.panel] == "TRUE"'
 # календарь волка: пятница 13-е (DAY_OF_WEEK: 1 — воскресенье), Хеллоуин, Новый год
 FRIDAY_13 = "([DAY] == 13 && [DAY_OF_WEEK] == 6)"
 HALLOWEEN = "([MONTH] == 10 && [DAY] == 31)"
@@ -404,10 +419,10 @@ def user_configurations() -> E:
     return E("UserConfigurations")[
         theme, eyes,
         choice("bg", BG_STYLES, "grid"),
-        choice("secs", SEC_STYLES, "comet"),
+        choice("secs", SEC_STYLES, "off"),
         choice("digits", DIGIT_STYLES, "neon"),
-        choice("ring", RING_STYLES, "ticks"),
-        choice("datefmt", DATE_FORMATS, "dm"),
+        choice("ring", RING_STYLES, "none"),
+        choice("datefmt", DATE_FORMATS, "short"),
         choice("aod", AOD_STYLES, "scan"),
         # id «live», а не прежний «fx»: сохранённое у стоящего циферблата fx=TRUE на
         # новый переключатель не переедет — эффекты выключатся, включить можно руками
@@ -416,19 +431,25 @@ def user_configurations() -> E:
         switch("glitch", "TRUE"),
         switch("moods", "TRUE"),
         switch("night", "TRUE"),
+        switch("shadow", "TRUE"),
+        switch("panel", "TRUE"),
+        choice("gauge", GAUGES, "steps"),
+        choice("strip", STRIPS, "now"),
+        switch("reactions", "TRUE"),
+        switch("fallback", "TRUE"),
         flavors(),
     ]
 
 
-# Пресеты (Flavors): вид одним тапом в Galaxy Wearable. Живой режим, формат даты и вид
-# AOD пресеты не трогают — это личные привычки и выбор между красотой и батареей.
+# AOD остаётся личным выбором. Только «Эконом» выключает живые эффекты.
 def _flavor(theme, eyes, bg, secs, digits, ring="ticks", wxbg="TRUE", glitch="TRUE", moods="TRUE"):
     return dict(theme=theme, eyes=eyes, bg=bg, secs=secs, digits=digits, ring=ring, wxbg=wxbg,
                 glitch=glitch, moods=moods, night="TRUE")
 
 
 FLAVORS = [
-    ("nocturne", _flavor("cyber", "blood", "grid", "comet", "neon")),
+    ("nocturne", _flavor("cyber", "blood", "grid", "off", "neon", ring="none")
+     | dict(shadow="TRUE", panel="TRUE", gauge="steps", strip="now", datefmt="short", reactions="TRUE")),
     # Хати — волк, что гонит Луну: у его пресета кольцо «Погоня»
     ("hati", _flavor("ice", "neon", "scan", "chase", "roller")),
     ("synth", _flavor("synth", "violet", "grid", "comet", "neon")),
@@ -440,9 +461,11 @@ FLAVORS = [
     ("edge", _flavor("edge", "pink", "scan", "scanner", "solid")),
     ("eclipse", _flavor("blood", "ember", "clean", "chase", "solid", ring="hours", glitch="FALSE")),
     ("fenrir", _flavor("moon", "ice", "grid", "chase", "neon")),
-    # «Эконом»: всё, что светится и будит перерисовку зря, выключено. Секунд нет — экран
-    # меняется раз в минуту; цифры через строку — вдвое меньше горящих пикселей
-    ("saver", _flavor("cyber", "blood", "clean", "off", "crt", ring="none", wxbg="FALSE", glitch="FALSE")),
+    # secs=off убирает кольцо, но не пульсацию волка и свечения при сохранённом live=TRUE.
+    ("saver", _flavor("cyber", "blood", "clean", "off", "crt", ring="none", wxbg="FALSE", glitch="FALSE")
+              | {"live": "FALSE", "reactions": "FALSE"}),
+    ("classic", _flavor("cyber", "blood", "grid", "comet", "neon")
+     | dict(shadow="FALSE", panel="FALSE", datefmt="dm", strip="classic")),
 ]
 
 
@@ -792,24 +815,26 @@ def forecast_arc() -> E:
 def top_arc_slot() -> E:
     r, span = L["arc_r"], L["arc_span"]
 
+    def idle():
+        return condition([("fallback", '[CONFIGURATION.fallback] == "TRUE"', forecast_arc())])
+
     def body():
         return condition(
             [("tt", "[COMPLICATION.TITLE] != null && [COMPLICATION.TEXT] != null",
               arc_text("arc_tt", TEXT, "%s  ·  %s", ["[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"])),
              ("t", "[COMPLICATION.TEXT] != null", arc_text("arc_t", TEXT, "%s", ["[COMPLICATION.TEXT]"]))],
-            default=forecast_arc())
+            default=idle())
 
     return E("ComplicationSlot", slotId="5", displayName="slot_top", x=0, y=0, width=SIZE, height=SIZE,
              supportedTypes="LONG_TEXT SHORT_TEXT EMPTY")[
         E("DefaultProviderPolicy", defaultSystemProvider="NEXT_EVENT", defaultSystemProviderType="LONG_TEXT"),
         # Рантайм Samsung обрезает содержимое слота по BoundingArc, а width у неё —
-        # ВНЕШНИЙ диаметр (толщина откладывается внутрь). Полоса r-12..r+14 вмещает
-        # строку 21 px, центрированную на r.
+        # ВНЕШНИЙ диаметр (толщина откладывается внутрь).
         E("BoundingArc", centerX=C, centerY=C, width=2 * (r + 14), height=2 * (r + 14), thickness=26,
-          startAngle=-span - 4, endAngle=span + 4),
+          startAngle=-span - 1, endAngle=span + 1),
         E("Complication", type="LONG_TEXT")[body()],
         E("Complication", type="SHORT_TEXT")[body()],
-        E("Complication", type="EMPTY")[forecast_arc()],
+        E("Complication", type="EMPTY")[idle()],
         ambient(0, 0.3),
     ]
 
@@ -943,7 +968,8 @@ def comp_slot(slot_id, cx, cy, D, label, policy_el, offset=0.0) -> E:
 
 def date_block() -> E:
     y, h, size, sep = L["date"]
-    x0, x1 = C - 96, C + 96                    # рамка тапа; текст — в пределах ±63
+    x0, x1 = C - 84, C + 86
+    y, h = y + 6, h - 6  # по углам над датой начинается дуга события
 
     def day(name, template, params):
         return text(name, sep + 9 - x0, 0, x1 - sep - 9, h, BOLD, size, TEXT, template, params, align="START")
@@ -956,7 +982,10 @@ def date_block() -> E:
                      line(2, 8, 2, h - 8, DIM, 2)],
                  # порядок дня и месяца — настройкой: «16.11» или «11/16»
                  list_cfg("datefmt", {"dm": day("date_dm", "%s.%s", ["[DAY_Z]", "[MONTH_Z]"]),
-                                      "md": day("date_md", "%s/%s", ["[MONTH_Z]", "[DAY_Z]"])}),
+                                      "md": day("date_md", "%s/%s", ["[MONTH_Z]", "[DAY_Z]"]),
+                                      "short": text("date_short", sep + 9 - x0, 0, x1 - sep - 9, h,
+                                                    BOLD, 25, TEXT, "%s %s", ["[DAY_Z]", "[MONTH_S]"],
+                                                    align="START", upper=True, autosize=True)}),
                  # в AOD дата чуть ярче прежнего (175 против 150): день недели цветом темы
                  # на чёрном при 150 терялся
                  ambient(175))
@@ -1039,7 +1068,10 @@ def time_block() -> E:
           afterPlaying="HIDE", repeat=False, loopCount=1),
         E("SequenceImages", loopCount=1, frameRate=20)[
             [E("Image", resource=f"glitch_{i}") for i in range(A["glitch"]["frames"])]]])
-    return group("time", x, y, w, h, E("Launch", target="ALARM"), glow_img, digits, burst)
+    # Невидимые поля рамки цифр заходят на соседние действия. Тап ограничен видимой строкой.
+    return group("time", x, y, w, h,
+                 tf("scaleX", f"({PANEL_ON}) ? 0.86 : 1"), tf("y", f"({PANEL_ON}) ? 88 : {y}"),
+                 glow_img, digits, burst)
 
 
 HOUR = "([IS_24_HOUR_MODE] ? [HOUR_0_23] : [HOUR_1_12])"
@@ -1079,7 +1111,7 @@ def roller(w, h) -> E:
     return group("roller", 0, y0, w, ch, ambient(0, 0.5), ghosts, digits, colon)
 
 
-def info_block() -> list:
+def info_block(animated=True) -> list:
     """Строка статуса под временем: «76 ▭  ☾  ☁ 7°» — числа снаружи, значки у Луны.
     Батарея, Луна и погода — в одной пиксельной сетке (точка рисунка = 3 px экрана).
     Знака «%» нет: рядом значок батареи, а без знака строка симметрична относительно Луны."""
@@ -1133,7 +1165,7 @@ def info_block() -> list:
     moon = group("moon", C - mw // 2, y, mw, h,
                  E("Launch", target="MUSIC_PLAYER"),
                  ambient(0, 0.35, 0.1),
-                 live_pair(halo),
+                 live_pair(halo) if animated else halo(False),
                  E("PartText", name="moon_phase", x=(mw - s) // 2, y=(h - s) // 2, width=s, height=s,
                    tintColor=TEXT, alpha=235)[
                      E("Text")[E("BitmapFont", family="moon", size=s)[
@@ -1170,6 +1202,167 @@ def info_block() -> list:
                                  text("temp_na", tx, 0, gw - tx, h, BOLD, size, DIM,
                                       literal="--°", align="START"))))
     return [batt, moon, wx]
+
+
+# ── CYBER: дуги не дублируют деления физического безеля ───────────────
+
+def instruments() -> E:
+    def gauge(name, a0, a1, source, color):
+        def arc(col, width, *transforms):
+            return E("Arc", centerX=C, centerY=C, width=394, height=394, startAngle=a0, endAngle=a1)[
+                E("Stroke", color=col, thickness=width, cap="ROUND"), transforms]
+
+        return E("PartDraw", name=name, x=0, y=0, width=SIZE, height=SIZE)[
+            arc("#FF24212D", 4),
+            arc(color, 5, tf("endAngle", f"{a0} + {a1 - a0} * clamp({source}, 0, 100) / 100"))]
+
+    def value(name, x, source):
+        return text(name, x, 181, 56, 23, BOLD, 18, TEXT, "%s%%", [source], autosize=True)
+
+    def battery():
+        return group("side_power", 26, 155, 55, 51, E("Launch", target="BATTERY_STATUS"),
+                     condition([("charging", "[BATTERY_CHARGING_STATUS]",
+                                 img("plug", "ic_bolt", 20, 2, 15, 20, tint=INFO))],
+                               default=img("power", "ic_battery", 15, 7, 26, 15, tint=TEXT)),
+                     text("power_pct", 0, 26, 55, 23, BOLD, 18, TEXT, "%s%%",
+                          ["[BATTERY_PERCENT]"], autosize=True))
+
+    def pair(name, right):
+        return group(name, 0, 0, SIZE, SIZE, gauge("left_arc", -85, -45, "[BATTERY_PERCENT]", INFO),
+                     battery(), right)
+
+    steps = pair("steps_panel", [
+        gauge("steps_arc", 45, 85, "[STEP_PERCENT]", CHROME),
+        img("goal_icon", "ic_paw", 374, 159, 22, 20, tint=CHROME),
+        value("goal_pct", 357, "[STEP_PERCENT]")])
+    rain = pair("rain_panel", condition([("ready", "[WEATHER.IS_AVAILABLE]", [
+        gauge("rain_arc", 45, 85, "[WEATHER.CHANCE_OF_PRECIPITATION]", CHROME),
+        img("chance_drop", "ic_drop", 377, 157, 16, 22, tint=CHROME),
+        value("chance_pct", 357, "[WEATHER.CHANCE_OF_PRECIPITATION]")])]))
+    return group("instruments", 0, 0, SIZE, SIZE, ambient(0, 0.3),
+                 list_cfg("gauge", {"steps": steps, "rain": rain, "off": pair("battery_only", [])}))
+
+
+def weather_strip() -> E:
+    # Не подменяем влажность вероятностью осадков. Прогноз осадков обозначает капля с облаком.
+    def current():
+        def symbol(kind):
+            return E("PartText", name=f"now_{kind}", x=6, y=2, width=34, height=34, tintColor=INFO)[
+                E("Text")[E("BitmapFont", family=f"wx_{kind}", size=31)[
+                    E("Template")["%s", E("Parameter",
+                                          expression="([WEATHER.CONDITION] <= 15) ? [WEATHER.CONDITION] : 0")]]]]
+        return [condition([("day", "[WEATHER.IS_DAY]", symbol("day"))], default=symbol("night")),
+                text("now_temp", 42, 0, 74, 38, BOLD, 24, TEXT, "%s°", ["[WEATHER.TEMPERATURE]"],
+                     align="START", autosize=True)]
+
+    def detail():
+        return [current(),
+                text("condition_name", 115, 0, 151, 38, SEMI, 18, TEXT, "%s",
+                     ["[WEATHER.CONDITION_NAME]"], autosize=True),
+                img("chance", "wx_rain", 270, 7, 24, 24, tint=INFO),
+                text("rain_chance", 297, 0, 61, 38, BOLD, 18, TEXT, "%s%%",
+                     ["[WEATHER.CHANCE_OF_PRECIPITATION]"], autosize=True)]
+
+    hours = [current()]
+    for h in (1, 2):
+        x = 119 * h
+        key = f"WEATHER.HOURS.{h}"
+        hours += [text(f"hour_{h}", x, 0, 45, 38, SEMI, 18, INFO, literal=f"+{h}h"),
+                  text(f"forecast_{h}", x + 47, 0, 70, 38, BOLD, 22, TEXT, "%s°",
+                       [f"[{key}.TEMPERATURE]"], autosize=True)]
+    span = [current(), text("day_range", 110, 0, 246, 38, SEMI, 22, TEXT, "%s°  /  %s°",
+                            ["[WEATHER.DAY_TEMPERATURE_LOW]", "[WEATHER.DAY_TEMPERATURE_HIGH]"], autosize=True)]
+
+    def row(name, parts):
+        return group(name, 39, 206, 360, 38, E("Launch", target=WEATHER_APP), ambient(0, 0.3), parts)
+
+    unavailable = row("missing", [
+        img("unknown", "wx_unknown", 114, 3, 32, 32, tint=DIM),
+        text("missing_temp", 147, 0, 100, 38, BOLD, 23, DIM, literal="--°")])
+    choices = list_cfg("strip", {
+        "now": row("now", detail()),
+        "hours": row("hours", condition([
+            ("two", "[WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_AVAILABLE]", hours)],
+            default=detail())),
+        "range": row("range", span),
+        "classic": group("moon_row", 0, 0, SIZE, SIZE, info_block(animated=False)),
+    })
+    return condition([("classic", f"!({PANEL_ON})", info_block()),
+                      ("wx", "[WEATHER.IS_AVAILABLE]", group("strip", 0, 0, SIZE, SIZE, choices))],
+                     default=unavailable)
+
+
+def extra_slots() -> list:
+    # Номера 1, 2, 5 уже используются на часах. У новых полей нет вымышленных источников.
+    def slot(sid, label, x, y, w, h, bounds, modes):
+        return E("ComplicationSlot", slotId=str(sid), displayName=label, x=x, y=y, width=w, height=h,
+                 supportedTypes=" ".join(modes) + " EMPTY")[
+            policy("EMPTY", "EMPTY"), bounds,
+            [E("Complication", type=k)[v] for k, v in modes.items()],
+            E("Complication", type="EMPTY")[nothing(f"empty_{sid}")], ambient(0, 0.3)]
+
+    def badge(sid, cx, side):
+        return slot(sid, f"slot_badge_{side}", cx - 18, 65, 36, 36,
+                    E("BoundingOval", x=0, y=0, width=36, height=36), {
+                        "MONOCHROMATIC_IMAGE": img("badge", "[COMPLICATION.MONOCHROMATIC_IMAGE]",
+                                                   5, 5, 26, 26, tint=TEXT),
+                        "SMALL_IMAGE": img("badge_color", "[COMPLICATION.SMALL_IMAGE]", 4, 4, 28, 28),
+                        "SHORT_TEXT": text("badge_value", 0, 4, 36, 28, BOLD, 16, TEXT, "%s",
+                                           ["[COMPLICATION.TEXT]"], autosize=True),
+                    })
+
+    def bottom(sid, side, mid):
+        # Рисуем от левого края строки к правому вдоль нижней полуокружности.
+        a, b = mid + 13, mid - 13
+
+        def caption():
+            return condition([("seated", SHADOW,
+                              E("PartText", name=f"lower_{side}", x=0, y=0, width=SIZE, height=SIZE)[
+                                  E("TextCircular", centerX=C, centerY=C, width=382, height=382,
+                                    direction="COUNTER_CLOCKWISE", startAngle=a, endAngle=b,
+                                    align="CENTER", ellipsis=True)[
+                                      E("Font", family=SEMI, size=16, color=TEXT)[
+                                          E("Template")["%s", E("Parameter", expression="[COMPLICATION.TEXT]")]]]])])
+
+        return slot(sid, f"slot_arc_{side}", 0, 0, SIZE, SIZE,
+                    E("BoundingArc", centerX=C, centerY=C, width=406, height=406, thickness=24,
+                      direction="COUNTER_CLOCKWISE", startAngle=a, endAngle=b),
+                    {"SHORT_TEXT": caption(), "LONG_TEXT": caption()})
+
+    footer = condition([("seated", SHADOW,
+                         text("footer_value", 0, 0, 84, 24, SEMI, 16, TEXT, "%s",
+                              ["[COMPLICATION.TEXT]"], autosize=True))])
+    return [badge(3, 102, "left"), badge(4, 336, "right"),
+            slot(6, "slot_footer", 177, 391, 84, 24, E("BoundingBox", x=0, y=0, width=84, height=24),
+                 {"SHORT_TEXT": footer}),
+            bottom(7, "left", 207), bottom(8, "right", 153)]
+
+
+def seated(live: bool) -> E:
+    # Слой глаз один и тот же для всех тем, цвет выбирается независимо от шерсти.
+    def sprite(name, tint=None, extra=()):
+        return img(f"seat_{name}", f"shadowcoat_{name}", 0, 0, 84, 144, tint=tint, extra=extra)
+
+    def sequence(name, play, frames, tint=None, hide=False):
+        rest = "HIDE" if hide else "FIRST_FRAME"
+        return E("PartAnimatedImage", name=name, x=0, y=0, width=84, height=144, tintColor=tint)[
+            E("AnimationController", play=play, beforePlaying=rest, afterPlaying=rest,
+              repeat=False, loopCount=1),
+            E("SequenceImages", loopCount=1, frameRate=14)[
+                [E("Image", resource=f"shadowcoat_{frame}") for frame in frames]]]
+
+    reactions = '[CONFIGURATION.reactions] == "TRUE"'
+    blink = sequence("seat_blink", "ON_VISIBLE TAP", ["eyes", "blink", "sleep", "blink"], EYE)
+    howl = sequence("seat_howl", "ON_NEXT_HOUR", ["howl"] * 7, hide=True)
+    sleepy = f"({MOODS_ON}) && {LOWBAT}"
+    eyes_open = condition([("sleep", sleepy, sprite("sleep", EYE)),
+                           ("react", reactions, blink)], default=sprite("eyes", EYE))
+    return group("shadowcoat", C - 42, 247, 84, 144,
+                 pulse("y", "([SECOND] % 4 >= 2) ? 244 : 247", 247, 1.8) if live else None,
+                 sprite("body", extra=ambient(0)),
+                 group("seat_awake", 0, 0, 84, 144, ambient(0), eyes_open,
+                       condition([("hour", f"({reactions}) && !({sleepy})", howl)])),
+                 img("seat_aod", "shadowcoat_eyes", 0, 0, 84, 144, tint=EYE, alpha=0, extra=ambient(150)))
 
 
 # ── Ноктюрн ─────────────────────────────────────────────────────────────
@@ -1258,7 +1451,8 @@ def wolf(live: bool) -> E:
 
 
 def wolf_block() -> E:
-    return live_pair(wolf)
+    return condition([("shadow", SHADOW, group("seated", 0, 0, SIZE, SIZE, live_pair(seated)))],
+                     default=group("original", 0, 0, SIZE, SIZE, live_pair(wolf), howl_block()))
 
 
 def howl_block() -> list:
@@ -1306,7 +1500,7 @@ def night_mode() -> list:
                                      EYES["h"] + 2 * gp, tint=EYE, alpha=175,
                                      extra=[tf("alpha", f"({NIGHT_ON}) ? 175 : 0"), ambient(0, 0.3)])))])
 
-    return [veil, live_pair(boost)]
+    return [veil, condition([("hood", f"!({SHADOW})", group("boost", 0, 0, SIZE, SIZE, live_pair(boost)))])]
 
 
 # ── вид AOD ──────────────────────────────────────────────────────────────
@@ -1346,19 +1540,22 @@ def scene() -> E:
         background(),
         weather_layer(),
         wolf_block(),
-        howl_block(),
         seconds_ring(),
         date_block(),
         time_block(),
-        info_block(),
+        group("alarm_area", 83, 103, 272, 102, E("Launch", target="ALARM")),
+        condition([("panel", PANEL_ON, instruments())]),
+        weather_strip(),
         top_arc_slot(),
         comps,
+        extra_slots(),
         night_mode(),
         aod_mode(),
     ]
 
 
 def watchface() -> E:
+    _option_groups[0] = 0
     return E("WatchFace", width=SIZE, height=SIZE, clipShape="CIRCLE")[
         E("Metadata", key="CLOCK_TYPE", value="DIGITAL"),
         E("Metadata", key="PREVIEW_TIME", value="10:08:32"),
